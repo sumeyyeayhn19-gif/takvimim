@@ -23,7 +23,7 @@ jobs:
       - name: Yerel kodu ekle
         run: |
           mkdir -p android/app/src/main/java/com/takvimim/app
-          cp native/*.java android/app/src/main/java/com/takvimim/app/
+          cp *.java android/app/src/main/java/com/takvimim/app/
           python3 patch-android.py
       - run: npx cap sync android
       - name: Sürüm adını ayarla
