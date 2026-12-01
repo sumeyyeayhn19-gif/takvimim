@@ -1,6 +1,6 @@
 // takvim.html -> www/index.html (iskelet eklenir, yazı tipleri pakete gömülür)
 const fs = require('fs'), path = require('path');
-let html = fs.readFileSync('src/takvim.html', 'utf8');
+let html = fs.readFileSync('takvim.html', 'utf8');
 
 // Google Fonts bağlantılarını çıkar
 html = html.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\s*/g, '');
