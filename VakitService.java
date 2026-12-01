@@ -36,8 +36,43 @@ public class VakitService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        guncelle();
+        try {
+            guncelle();
+        } catch (Throwable e) {
+            yedekBildirim();
+        }
         return START_STICKY;
+    }
+
+    void kanalOlustur() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Namaz vakitleri", NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("Sıradaki vakit ve kalan süre");
+            ch.setShowBadge(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+    }
+
+    /** Bir şey ters giderse uygulama kapanmasın: sade bir bildirim göster. */
+    void yedekBildirim() {
+        try {
+            kanalOlustur();
+            Notification n = new NotificationCompat.Builder(this, CHANNEL)
+                    .setSmallIcon(android.R.drawable.ic_menu_today)
+                    .setContentTitle("Namaz vakitleri")
+                    .setOngoing(true)
+                    .setSilent(true)
+                    .build();
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            } else {
+                startForeground(NOTIF_ID, n);
+            }
+        } catch (Throwable e) {
+            stopSelf();
+        }
     }
 
     static String hhmm(int m) {
@@ -122,26 +157,36 @@ public class VakitService extends Service {
         genis.setChronometer(R.id.kalan, base, null, true);
         if (Build.VERSION.SDK_INT >= 24) genis.setChronometerCountDown(R.id.kalan, true);
 
-        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Namaz vakitleri", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Sıradaki vakit ve kalan süre");
-            ch.setShowBadge(false);
-            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            nm.createNotificationChannel(ch);
+        kanalOlustur();
+        boolean ozel = true;
+        try {
+            dar.apply(this, new android.widget.FrameLayout(this));
+            genis.apply(this, new android.widget.FrameLayout(this));
+        } catch (Throwable e) {
+            ozel = false;
+        }
+        StringBuilder metin = new StringBuilder();
+        for (int i = 0; i < 6; i++) {
+            metin.append(i == cur ? "▶ " : "    ").append(AD[i]).append("  ").append(hhmm(t[i]));
+            if (i < 5) metin.append("\n");
         }
 
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         PendingIntent tap = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Notification n = new NotificationCompat.Builder(this, CHANNEL)
+        NotificationCompat.Builder nb = new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_vakit)
                 .setContentTitle(AD[sonIdx] + " " + hhmm(sonDk))
                 .setContentText(sehir)
-                .setSubText(AD[sonIdx] + ":" + hhmm(sonDk))
-                .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
-                .setCustomContentView(dar)
-                .setCustomBigContentView(genis)
+                .setSubText(AD[sonIdx] + ":" + hhmm(sonDk));
+        if (ozel) {
+            nb.setStyle(new NotificationCompat.DecoratedCustomViewStyle())
+                    .setCustomContentView(dar)
+                    .setCustomBigContentView(genis);
+        } else {
+            nb.setStyle(new NotificationCompat.BigTextStyle().bigText(metin.toString()));
+        }
+        Notification n = nb
                 .setWhen(sonraki)
                 .setShowWhen(true)
                 .setUsesChronometer(true)
