@@ -441,6 +441,11 @@ details.ram summary small { color: var(--fg-3); font-weight: 500; }
 .qsvg .arrow { fill: var(--primary); }
 .qsvg .kb { fill: var(--fg); }
 .qsvg .nt { fill: var(--fg-3); font-size: 11px; font-weight: 700; text-anchor: middle; }
+.qsvg .tip { fill: var(--fg-2); }
+.qb.qok .ring { stroke: var(--primary); stroke-width: 4; }
+.qb.qok .qd b { color: var(--primary); }
+.qb .qbtn { margin-top: 10px; height: 40px; padding: 0 18px; }
+.qlive { font-weight: 600; }
 .qt { flex: 1; min-width: 0; }
 .qt h2 { padding: 0; }
 .qd { margin: 4px 0 2px; font-size: 1.05rem; }
@@ -1283,6 +1288,7 @@ textarea.in { resize: vertical; min-height: 64px; }
     });
   }
   function setSec(s) {
+    if (s !== 'imsak' && qLive) qStop();
     sec = s;
     try { localStorage.setItem('takvimim.sec', s); } catch (e) { }
     today = key(new Date());
@@ -1318,16 +1324,72 @@ textarea.in { resize: vertical; min-height: 64px; }
     }
     $('imList').innerHTML = h + '</div>';
   }
+  var qLive = false, qHead = null, qDeg = 0, qOk = false, qTimer = 0, qGot = false;
+  function qOnOri(e) {
+    var h = null;
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+    else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) h = (360 - e.alpha) % 360;
+    if (h == null || isNaN(h)) return;
+    qGot = true;
+    if (qHead == null) qHead = h;
+    else qHead = (qHead + (((h - qHead + 540) % 360) - 180) * 0.3 + 360) % 360;
+    qApply();
+  }
+  function qApply() {
+    var dial = $('qDial'), box = $('qBox'), txt = $('qLiveTxt');
+    if (!dial || qHead == null) return;
+    dial.setAttribute('transform', 'rotate(' + (-qHead).toFixed(1) + ' 60 60)');
+    var diff = ((qDeg - qHead + 540) % 360) - 180, ok = Math.abs(diff) <= 4;
+    if (box) box.classList.toggle('qok', ok);
+    if (txt) txt.textContent = ok ? 'Kıble yönündesin ✓' : (diff > 0 ? Math.round(diff) + '° sağa dön' : Math.round(-diff) + '° sola dön');
+    if (ok && !qOk) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { } }
+    qOk = ok;
+  }
+  function qStop() {
+    window.removeEventListener('deviceorientationabsolute', qOnOri, true);
+    window.removeEventListener('deviceorientation', qOnOri, true);
+    clearTimeout(qTimer);
+    qLive = false; qHead = null; qOk = false;
+  }
+  function qStart() {
+    var go = function () {
+      qLive = true; qGot = false; qHead = null;
+      window.addEventListener('deviceorientationabsolute', qOnOri, true);
+      window.addEventListener('deviceorientation', qOnOri, true);
+      renderQibla();
+      clearTimeout(qTimer);
+      qTimer = setTimeout(function () {
+        if (!qGot && qLive) { qStop(); renderQibla(); var t = $('qLiveTxt'); if (t) t.textContent = 'Bu cihazda pusula sensörü çalışmıyor.'; }
+      }, 2500);
+    };
+    try {
+      if (!('ondeviceorientationabsolute' in window) && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') go(); }, function () { });
+        return;
+      }
+    } catch (e) { }
+    go();
+  }
   function renderQibla() {
     var c = cityOf(), q = qibla(c[1], c[2]), el = $('imQibla');
     if (q.km < 3) { el.innerHTML = '<div class="card"><h2>Kıble</h2><p class="sub">Kâbe\'ye çok yakınsın.</p></div>'; return; }
+    qDeg = q.deg;
     var d = Math.round(q.deg), nm = DIRN[Math.round(q.deg / 45) % 8];
-    el.innerHTML = '<div class="card qb"><svg class="qsvg" viewBox="0 0 120 120" role="img" aria-label="Kıble yönü, kuzeyden saat yönünde ' + d + ' derece">' +
-      '<circle class="ring" cx="60" cy="60" r="52"/><text x="60" y="22" class="nt">K</text>' +
-      '<g transform="rotate(' + q.deg.toFixed(1) + ' 60 60)"><path class="arrow" d="M60 30 L68 64 L60 58 L52 64 Z"/><rect class="kb" x="55" y="27" width="10" height="10" rx="1.5" transform="translate(0 -12)"/></g></svg>' +
-      '<div class="qt"><h2>Kıble yönü</h2><p class="qd"><b>' + d + '°</b> ' + nm + '</p><p class="sub">Kuzeyden saat yönünde ölçülür. ' + esc(c[0]) + ' ile Kâbe arası yaklaşık ' +
-      Math.round(q.km).toLocaleString('tr-TR') + ' km. Canlı pusula uygulamanın APK sürümünde olacak.</p></div></div>';
+    el.innerHTML = '<div class="card qb" id="qBox"><svg class="qsvg" viewBox="0 0 120 120" role="img" aria-label="Kıble yönü, kuzeyden saat yönünde ' + d + ' derece">' +
+      '<path class="tip" d="M60 3 L65 12 L55 12 Z"/>' +
+      '<g id="qDial"><circle class="ring" cx="60" cy="60" r="52"/><text x="60" y="28" class="nt">K</text>' +
+      '<g transform="rotate(' + q.deg.toFixed(1) + ' 60 60)"><path class="arrow" d="M60 30 L68 64 L60 58 L52 64 Z"/><rect class="kb" x="55" y="27" width="10" height="10" rx="1.5" transform="translate(0 -12)"/></g></g></svg>' +
+      '<div class="qt"><h2>Kıble yönü</h2><p class="qd"><b>' + d + '°</b> ' + nm + '</p><p class="sub">' + esc(c[0]) + ' ile Kâbe arası yaklaşık ' + Math.round(q.km).toLocaleString('tr-TR') + ' km.</p>' +
+      (qLive ? '<p class="qlive" id="qLiveTxt" aria-live="polite">Pusula aranıyor…</p><p class="sub">Telefonu yere paralel tut. Ok yukarıyı gösterince kıbledesin.</p><button class="btn qbtn" id="qStopBtn" type="button">Pusulayı kapat</button>'
+        : '<button class="btn main qbtn" id="qStartBtn" type="button">Canlı pusulayı aç</button>') + '</div></div>';
+    if (qLive) qApply();
   }
+  $('imQibla').addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (t.id === 'qStartBtn') qStart();
+    else if (t.id === 'qStopBtn') { qStop(); renderQibla(); }
+  });
   function renderImRam() {
     var rr = ramRange(), el = $('imRam');
     if (!rr) { el.innerHTML = ''; return; }
