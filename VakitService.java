@@ -10,8 +10,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.SystemClock;
+import android.widget.RemoteViews;
 
 import androidx.core.app.NotificationCompat;
 
@@ -23,6 +26,10 @@ public class VakitService extends Service {
     static final String CHANNEL = "vakit_sabit";
     static final int NOTIF_ID = 4711;
     static final String[] AD = {"İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"};
+    static final String[] KALAN = {"Sabaha", "Güneşe", "Öğleye", "İkindiye", "Akşama", "Yatsıya"};
+    static final String[] HJM = {"Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir",
+            "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"};
+    static final int TURUNCU = Color.parseColor("#E8590C");
 
     @Override
     public IBinder onBind(Intent intent) { return null; }
@@ -36,6 +43,30 @@ public class VakitService extends Service {
     static String hhmm(int m) {
         m = ((m % 1440) + 1440) % 1440;
         return String.format("%02d:%02d", m / 60, m % 60);
+    }
+
+    static String hicri(int y, int mo, int d) {
+        if (Build.VERSION.SDK_INT < 26) return "";
+        try {
+            java.time.chrono.HijrahDate h = java.time.chrono.HijrahDate.from(java.time.LocalDate.of(y, mo, d));
+            int hm = h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR);
+            int hd = h.get(java.time.temporal.ChronoField.DAY_OF_MONTH);
+            return "≈ " + hd + " " + HJM[hm - 1];
+        } catch (Throwable e) {
+            return "";
+        }
+    }
+
+    /** Altı vakitlik satırı doldurur; içinde bulunulan vakit turuncu olur. */
+    static void satirDoldur(RemoteViews rv, int[] t, int cur, int[] nId, int[] tId) {
+        for (int i = 0; i < 6; i++) {
+            rv.setTextViewText(nId[i], AD[i]);
+            rv.setTextViewText(tId[i], hhmm(t[i]));
+            if (i == cur) {
+                rv.setTextColor(nId[i], TURUNCU);
+                rv.setTextColor(tId[i], TURUNCU);
+            }
+        }
     }
 
     void guncelle() {
@@ -59,27 +90,37 @@ public class VakitService extends Service {
             if (gece + t[i] * 60000L > simdi) { idx = i; break; }
         }
         long sonraki;
-        String sonAd;
+        int sonIdx;
         int sonDk;
         if (idx < 0) {
             Calendar y2 = (Calendar) c.clone();
             y2.add(Calendar.DAY_OF_MONTH, 1);
             int[] t2 = VakitHesap.times(lat, lon, y2.get(Calendar.YEAR), y2.get(Calendar.MONTH) + 1, y2.get(Calendar.DAY_OF_MONTH), sa);
             sonraki = gece + 86400000L + t2[0] * 60000L;
-            sonAd = "İmsak";
+            sonIdx = 0;
             sonDk = t2[0];
         } else {
             sonraki = gece + t[idx] * 60000L;
-            sonAd = AD[idx];
+            sonIdx = idx;
             sonDk = t[idx];
         }
+        // Şu an içinde bulunulan vakit (imsaktan önce ve yatsıdan sonra: yatsı)
+        int cur = (idx <= 0) ? 5 : idx - 1;
 
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 6; i++) {
-            boolean vurgu = (i == idx) || (idx < 0 && i == 0);
-            sb.append(vurgu ? "▶ " : "    ").append(AD[i]).append("  ").append(hhmm(t[i]));
-            if (i < 5) sb.append("\n");
-        }
+        int[] nId = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5};
+        int[] tId = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5};
+
+        RemoteViews dar = new RemoteViews(getPackageName(), R.layout.vakit_dar);
+        satirDoldur(dar, t, cur, nId, tId);
+
+        RemoteViews genis = new RemoteViews(getPackageName(), R.layout.vakit_genis);
+        satirDoldur(genis, t, cur, nId, tId);
+        genis.setTextViewText(R.id.sehir, sehir);
+        genis.setTextViewText(R.id.hicri, hicri(y, m, d));
+        genis.setTextViewText(R.id.kalanAd, KALAN[sonIdx]);
+        long base = SystemClock.elapsedRealtime() + (sonraki - simdi);
+        genis.setChronometer(R.id.kalan, base, null, true);
+        if (Build.VERSION.SDK_INT >= 24) genis.setChronometerCountDown(R.id.kalan, true);
 
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
@@ -94,10 +135,13 @@ public class VakitService extends Service {
         PendingIntent tap = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Notification n = new NotificationCompat.Builder(this, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_menu_today)
-                .setContentTitle(sonAd + " " + hhmm(sonDk) + (idx < 0 ? " (yarın)" : ""))
-                .setContentText(sehir + " · kalan süre sağda")
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(sb.toString()).setBigContentTitle(sehir + " namaz vakitleri"))
+                .setSmallIcon(R.drawable.ic_vakit)
+                .setContentTitle(AD[sonIdx] + " " + hhmm(sonDk))
+                .setContentText(sehir)
+                .setSubText(AD[sonIdx] + ":" + hhmm(sonDk))
+                .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
+                .setCustomContentView(dar)
+                .setCustomBigContentView(genis)
                 .setWhen(sonraki)
                 .setShowWhen(true)
                 .setUsesChronometer(true)
