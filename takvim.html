@@ -969,7 +969,7 @@ textarea.in { resize: vertical; min-height: 64px; }
   })();
   function saveCfg() {
     try { localStorage.setItem('takvimim.cfg', JSON.stringify(cfg)); } catch (e) { }
-    persist();
+    persist();    pushNative();
   }
 
   // Oruç günleri
@@ -2019,11 +2019,38 @@ textarea.in { resize: vertical; min-height: 64px; }
   window.addEventListener('load', setBarH);
   if (window.ResizeObserver) new ResizeObserver(setBarH).observe(document.querySelector('.bar'));
 
+  /* ---------- Android (APK) ---------- */
+  var NP = (window.Capacitor && window.Capacitor.Plugins) || {};
+  function pushNative() {
+    try {
+      if (!NP.VakitBildirim) return;
+      var c = cityOf();
+      NP.VakitBildirim.setConfig({ lat: c[1], lon: c[2], mt: c[3] || '', city: c[0] });
+    } catch (e) { }
+  }
+  function nativeInit() {
+    try {
+      if (NP.App && NP.App.addListener) {
+        NP.App.addListener('backButton', function () {
+          if (!$('editor').hidden) { closeEditor(); return; }
+          if (!$('cfgSheet').hidden) { closeCfg(); return; }
+          if (sec !== 'cal') { setSec('cal'); return; }
+          if (view !== 'month') { setView('month'); return; }
+          if (NP.App.exitApp) NP.App.exitApp();
+        });
+      }
+      var start = function () { pushNative(); };
+      if (NP.LocalNotifications && NP.LocalNotifications.requestPermissions) NP.LocalNotifications.requestPermissions().then(start, start);
+      else start();
+    } catch (e) { }
+  }
+
   /* ---------- Başlangıç ---------- */
   $('wd').innerHTML = WD.map(function (w) { return '<span>' + w + '</span>'; }).join('');
   events = loadLocal();
   setSync('local');
   render();
   connect();
+  nativeInit();
 })();
 </script>
