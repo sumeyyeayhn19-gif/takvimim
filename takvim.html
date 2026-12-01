@@ -1,0 +1,2029 @@
+<title>Takvimim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap">
+<style>
+/* Düzen: üstte uygulama çubuğu, solda ay ızgarası, sağda seçili günün listesi; telefonda alt alta. Sağ altta yüzen "+" düğmesi. */
+:root {
+  --font: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', 'Figtree', system-ui, sans-serif;
+  --bg: #f5f8f5;
+  --surface: #ffffff;
+  --surface-2: #eaf0eb;
+  --fg: #171d19;
+  --fg-2: #4a554e;
+  --fg-3: #6c776f;
+  --line: #dbe3dc;
+  --primary: #2c6b5a;
+  --on-primary: #ffffff;
+  --primary-cont: #cfeadf;
+  --on-primary-cont: #0c3a2d;
+  --sel: #e3f0ea;
+  --hol: #b3402f;
+  --c1: #3f7d6b;
+  --c2: #3b6fb0;
+  --c3: #8a4f8f;
+  --c4: #b84a62;
+  --c5: #a8680f;
+  --c6: #5b6577;
+  --v-day: #2f6fb5;
+  --v-week: #2f7d5f;
+  --v-month: #c4372f;
+  --v-year: #b8651a;
+  --v-agenda: #8a4f8f;
+  --v-hijri: #1b7f79;
+  --hj-bayram: #a8680f;
+  --hj-kandil: #8a4f8f;
+  --hj-gun: #1b7f79;
+  --hj-ay: #6c776f;
+  --hj-oruc: #b3541e;
+  --on-c: #ffffff;
+  --shadow: 0 6px 20px rgba(20, 40, 30, .18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1311;
+    --surface: #171c19;
+    --surface-2: #212824;
+    --fg: #e6ece8;
+    --fg-2: #b2bdb6;
+    --fg-3: #84908a;
+    --line: #2b3430;
+    --primary: #8fd1ba;
+    --on-primary: #0b2a20;
+    --primary-cont: #264a3f;
+    --on-primary-cont: #cfeadf;
+    --sel: #1d2723;
+    --hol: #f19a8a;
+    --c1: #7fc4ae;
+    --c2: #8fb4ea;
+    --c3: #d2a1d6;
+    --c4: #eea0b1;
+    --c5: #e6b45f;
+    --c6: #aeb7c8;
+    --v-day: #8fb4ea;
+    --v-week: #7fc4ae;
+    --v-month: #f08a80;
+    --v-year: #f0b070;
+    --v-agenda: #d2a1d6;
+    --v-hijri: #6fd1c8;
+    --hj-bayram: #e6b45f;
+    --hj-kandil: #d2a1d6;
+    --hj-gun: #6fd1c8;
+    --hj-ay: #84908a;
+    --hj-oruc: #f0a37a;
+    --on-c: #14181a;
+    --shadow: 0 6px 20px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1311;
+  --surface: #171c19;
+  --surface-2: #212824;
+  --fg: #e6ece8;
+  --fg-2: #b2bdb6;
+  --fg-3: #84908a;
+  --line: #2b3430;
+  --primary: #8fd1ba;
+  --on-primary: #0b2a20;
+  --primary-cont: #264a3f;
+  --on-primary-cont: #cfeadf;
+  --sel: #1d2723;
+  --hol: #f19a8a;
+  --c1: #7fc4ae;
+  --c2: #8fb4ea;
+  --c3: #d2a1d6;
+  --c4: #eea0b1;
+  --c5: #e6b45f;
+  --c6: #aeb7c8;
+    --v-day: #8fb4ea;
+    --v-week: #7fc4ae;
+    --v-month: #f08a80;
+    --v-year: #f0b070;
+    --v-agenda: #d2a1d6;
+    --v-hijri: #6fd1c8;
+    --hj-bayram: #e6b45f;
+    --hj-kandil: #d2a1d6;
+    --hj-gun: #6fd1c8;
+    --hj-ay: #84908a;
+    --hj-oruc: #f0a37a;
+  --on-c: #14181a;
+  --shadow: 0 6px 20px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.4;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 140px;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, .swatch input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.app { max-width: 1020px; margin: 0 auto; }
+
+/* Uygulama çubuğu */
+.bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-block: 12px 10px;
+  background: var(--bg);
+}
+.bar-l { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.bar-r { flex: 1 1 100%; min-width: 0; }
+h1 {
+  margin: 0 6px 0 2px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.icon {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.icon:hover { background: var(--surface-2); }
+.icon svg { width: 22px; height: 22px; }
+.seg {
+  display: flex; gap: 4px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--surface-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.seg::-webkit-scrollbar { display: none; }
+.seg button {
+  flex: 1 1 0; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  height: 36px; padding: 0 8px;
+  border: 0; border-radius: 18px;
+  background: transparent;
+  color: var(--vc);
+  font-weight: 600; font-size: .82rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.seg button svg { width: 16px; height: 16px; flex: none; }
+.seg button:hover { background: color-mix(in srgb, var(--vc) 9%, transparent); }
+.seg button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--vc) 16%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--vc) 55%, transparent);
+  font-weight: 700;
+}
+@media (min-width: 720px) {
+  .bar-r { flex: 0 0 auto; }
+  .seg button { flex: none; padding: 0 14px; font-size: .9rem; }
+}
+
+/* Yerleşim */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 880px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 320px; }
+  .day { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 72px); }
+}
+
+/* Ay ızgarası */
+.cal { background: var(--surface); border-radius: 20px; padding: 8px 6px 6px; border: 1px solid var(--line); }
+.wd, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.wd {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + var(--barh, 112px));
+  z-index: 4;
+  background: var(--surface);
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 1px 0 var(--line);
+}
+.wd span {
+  text-align: center; padding: 6px 0 8px;
+  font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--fg-3);
+}
+.cell {
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+  min-width: 0; min-height: 82px;
+  padding: 4px 2px 4px;
+  border: 0; border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+.cell.sel { background: color-mix(in srgb, var(--vv, var(--primary)) 12%, transparent); border-radius: 12px; border-top-color: transparent; }
+.num {
+  align-self: center;
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-size: .82rem; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cell.out .num { color: var(--fg-3); }
+.cell.hol .num { color: var(--hol); font-weight: 700; }
+.cell.today .num { background: var(--vv, var(--primary)); color: var(--on-c); font-weight: 700; }
+.chip {
+  display: block; min-width: 0;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: .66rem; line-height: 1.4;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chip.all { background: var(--c); color: var(--on-c); }
+.chip.timed { position: relative; padding-left: 11px; color: var(--fg); }
+.chip.timed::before {
+  content: ""; position: absolute; left: 3px; top: 50%;
+  width: 5px; height: 5px; margin-top: -2.5px;
+  border-radius: 50%; background: var(--c);
+}
+.chip.holc { background: transparent; color: var(--hol); font-weight: 600; }
+.chip.more { color: var(--fg-3); font-weight: 600; }
+.cell.out .chip { opacity: .6; }
+@media (min-width: 640px) {
+  .cell { min-height: 104px; padding: 6px 4px; }
+  .chip { font-size: .74rem; }
+}
+
+/* Seçili gün paneli */
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px 16px 12px; min-width: 0; }
+.day h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; text-wrap: balance; }
+.day .hol-line { margin: 4px 0 0; color: var(--hol); font-weight: 600; font-size: .88rem; }
+.list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.ev {
+  display: flex; gap: 12px; align-items: stretch;
+  width: 100%; min-width: 0;
+  padding: 10px 10px 10px 0;
+  border: 0; border-radius: 12px;
+  background: transparent;
+  text-align: left; cursor: pointer;
+}
+.ev:hover { background: var(--surface-2); }
+.ev .bar-c { flex: none; width: 5px; border-radius: 3px; background: var(--c); margin-left: 4px; }
+.ev-main { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.ev-title { font-weight: 600; overflow-wrap: anywhere; }
+.ev-time { font-size: .84rem; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.ev-note { font-size: .84rem; color: var(--fg-3); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.empty { margin: 14px 0 6px; color: var(--fg-3); font-size: .92rem; }
+
+/* Bugün (gün) görünümü */
+.dv { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px 18px 14px; max-width: 720px; }
+.dv-head { display: flex; align-items: center; gap: 16px; }
+.dv-num { font-family: var(--font-display); font-weight: 500; font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--v-day); }
+.dv-wd { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; }
+.dv-my { color: var(--fg-2); font-size: .92rem; }
+.tag { display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 12px; background: color-mix(in srgb, var(--v-day) 16%, transparent); color: var(--v-day); font-size: .75rem; font-weight: 700; letter-spacing: .03em; vertical-align: middle; }
+.dv .hol-line { margin: 12px 0 0; color: var(--hol); font-weight: 600; font-size: .9rem; }
+
+/* Bugün görünümünde hafta şeridi */
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 18px; }
+.ds { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px 0 14px; border: 0; border-radius: 16px; background: transparent; cursor: pointer; }
+.ds span { font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-3); }
+.ds b { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-family: var(--font-display); font-weight: 500; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.ds:hover { background: var(--surface-2); }
+.ds.sel { background: color-mix(in srgb, var(--v-day) 14%, transparent); }
+.ds.hol b { color: var(--hol); }
+.ds.today b { background: var(--v-day); color: var(--on-c); }
+.ds.has::after { content: ""; position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--v-day); }
+.addrow { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; padding: 13px 14px; border: 1.5px dashed color-mix(in srgb, var(--vv, var(--v-day)) 55%, transparent); border-radius: 14px; background: transparent; color: var(--vv, var(--v-day)); font-weight: 700; cursor: pointer; }
+.addrow:hover { background: color-mix(in srgb, var(--vv, var(--v-day)) 10%, transparent); }
+.addrow.sm { margin-top: 6px; padding: 8px 10px; border-radius: 12px; font-size: .85rem; }
+.addrow.sm svg { width: 15px; height: 15px; }
+.yday { position: static; max-width: 720px; margin-top: 14px; }
+.yd.sel { box-shadow: inset 0 0 0 2px var(--v-year); }
+.addrow svg { width: 18px; height: 18px; }
+.cal, .week, .year, #dayView { touch-action: pan-y; }
+
+/* Hafta görünümü */
+.week { display: flex; flex-direction: column; gap: 8px; }
+.wk-day { display: flex; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; min-width: 0; }
+.wk-day.today { border-color: var(--v-week); box-shadow: inset 0 0 0 1px var(--v-week); }
+.wk-head { flex: none; width: 48px; align-self: flex-start; text-align: center; border: 0; background: transparent; cursor: pointer; padding: 4px 0; border-radius: 10px; }
+.wk-head:hover { background: var(--surface-2); }
+.wk-head b { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.wk-head span { font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--fg-3); }
+.wk-day.today .wk-head b { color: var(--v-week); }
+.wk-items { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wk-none { color: var(--fg-3); font-size: .85rem; padding: 8px 0; }
+@media (min-width: 880px) {
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
+  .wk-day { flex-direction: column; gap: 6px; }
+  .wk-head { width: auto; align-self: stretch; }
+}
+
+/* Yıl görünümü */
+.year { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .year { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .year { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ym { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 8px 8px; min-width: 0; }
+.ym-title { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 2px 6px 6px; font-family: var(--font-display); font-weight: 600; font-size: .98rem; color: var(--v-year); cursor: pointer; }
+.ym-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ym-w { text-align: center; font-size: .6rem; font-weight: 600; color: var(--fg-3); padding-bottom: 2px; }
+.yd { position: relative; display: grid; place-items: center; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: .72rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+.yd:hover { background: var(--surface-2); }
+.yd.hol { color: var(--hol); font-weight: 700; }
+.yd.today { background: var(--v-year); color: var(--on-c); font-weight: 700; }
+.yd.has::after { content: ""; position: absolute; bottom: 1px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--v-year); }
+.yd.today.has::after { background: var(--on-c); }
+
+/* Hicri günler */
+.hjbtn { margin-left: auto; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: transparent; color: var(--v-hijri); font-weight: 700; font-size: .88rem; cursor: pointer; }
+.hjbtn svg { width: 17px; height: 17px; }
+.hjbtn:hover { background: color-mix(in srgb, var(--v-hijri) 9%, transparent); }
+.hjbtn[aria-pressed="true"] { background: color-mix(in srgb, var(--v-hijri) 16%, var(--surface)); border-color: var(--v-hijri); }
+.chip.hj { background: color-mix(in srgb, var(--hc) 16%, transparent); color: var(--hc); font-weight: 600; }
+.hj-line { display: flex; gap: 8px; align-items: baseline; margin: 6px 0 0; color: var(--hc); font-weight: 600; font-size: .88rem; overflow-wrap: anywhere; }
+.hj-line::before { content: "\263E\FE0E"; flex: none; }
+.hj-line small { color: var(--fg-3); font-weight: 500; }
+.wk-items .hj-line { font-size: .8rem; margin: 2px 0 4px; }
+.ag-items .hj-line { margin: 8px 0 4px; }
+.yd.hj::before { content: ""; position: absolute; top: 1px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--v-hijri); }
+
+/* Ayarlar ve hatırlatma */
+.nudge { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--v-hijri) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--v-hijri) 35%, var(--line)); }
+.nudge[hidden] { display: none; }
+.nl { display: flex; gap: 10px; align-items: baseline; min-width: 0; font-weight: 600; }
+.nl > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.nw { flex: none; min-width: 84px; color: var(--v-hijri); font-size: .85rem; font-weight: 700; }
+.nl small, .up small { color: var(--fg-3); font-weight: 500; }
+.hj-line.t-oruc::before { content: "\25D0\FE0E"; }
+.cfg-sec { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cfg-sec h4 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; }
+.cfg-list { display: flex; flex-direction: column; gap: 2px; }
+.opt { display: flex; align-items: center; gap: 12px; min-height: 36px; cursor: pointer; }
+.opt > span { flex: 1; min-width: 0; }
+.opt input[type="checkbox"]:not(.switch) { width: 20px; height: 20px; flex: none; accent-color: var(--primary); }
+.opt input:disabled, .opt input:disabled + span { opacity: .45; cursor: default; }
+.leads { display: flex; flex-wrap: wrap; gap: 8px; }
+.lead { height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: transparent; font-weight: 600; cursor: pointer; }
+.lead[aria-pressed="true"] { background: color-mix(in srgb, var(--v-hijri) 16%, var(--surface)); border-color: var(--v-hijri); color: var(--v-hijri); }
+.lead:disabled { opacity: .45; cursor: default; }
+.up { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: .9rem; }
+.up li { display: flex; gap: 12px; min-width: 0; }
+.up time { flex: none; width: 96px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.up li > span { min-width: 0; overflow-wrap: anywhere; }
+.small { margin: 0; color: var(--fg-3); font-size: .82rem; }
+
+/* Bölümler */
+.bar-m { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--surface); border-top: 1px solid var(--line); padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+.nav-in { display: flex; gap: 4px; max-width: 560px; margin: 0 auto; }
+.nav button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; border: 0; background: transparent; color: var(--fg-3); font-size: .72rem; font-weight: 600; cursor: pointer; }
+.nav .pw { display: grid; place-items: center; width: 58px; height: 30px; border-radius: 15px; }
+.nav .pw svg { width: 22px; height: 22px; }
+.nav button:hover .pw { background: var(--surface-2); }
+.nav button[aria-current="page"] { color: var(--fg); }
+.nav button[aria-current="page"] .pw { background: var(--primary-cont); color: var(--on-primary-cont); }
+.sbar { justify-content: space-between; }
+.pill { height: 36px; padding: 0 16px; border: 1px solid var(--line); border-radius: 18px; background: transparent; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.pill:hover { background: var(--surface-2); }
+.sec { max-width: 720px; }
+.imctl { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; margin-bottom: 14px; }
+.imctl .selw { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 180px; max-width: 260px; }
+.imctl .selw .lbl { font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-3); }
+.imnav { display: flex; align-items: center; gap: 4px; }
+.hero { margin-bottom: 14px; padding: 18px 18px 16px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--line)); }
+.hero-k { font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--primary); }
+.hero-v { margin-top: 4px; font-family: var(--font-display); font-size: 1.7rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hero-v b { font-weight: 600; }
+.hero-r { margin-top: 2px; font-size: 1.05rem; font-weight: 600; color: var(--fg-2); }
+.hero-x { margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--primary) 25%, var(--line)); font-weight: 600; }
+.card { margin-bottom: 14px; padding: 16px 14px 8px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.card h2 { margin: 0; padding: 0 4px; font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; text-wrap: balance; }
+.card .sub { margin: 2px 4px 8px; color: var(--fg-3); font-size: .85rem; }
+.vk { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 10px; border-top: 1px solid var(--line); }
+.vk .n { font-weight: 600; }
+.vk .s { margin-left: 8px; color: var(--fg-3); font-size: .8rem; font-weight: 500; }
+.vk time { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.vk.next { border-radius: 12px; border-top-color: transparent; background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.vk.next .n, .vk.next time { color: var(--primary); }
+details.ram summary { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 2px 4px 10px; font-weight: 700; cursor: pointer; }
+details.ram summary small { color: var(--fg-3); font-weight: 500; }
+.tbl { overflow-x: auto; }
+.tbl table { width: 100%; min-width: 540px; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { padding: 7px 8px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.tbl th:nth-child(-n+2), .tbl td:nth-child(-n+2) { text-align: left; }
+.tbl th { font-size: .7rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-3); }
+.tbl tr.today td { background: color-mix(in srgb, var(--primary) 14%, transparent); font-weight: 700; }
+.qb { display: flex; align-items: center; gap: 16px; padding-bottom: 16px; }
+.qsvg { flex: none; width: 112px; height: 112px; }
+.qsvg .ring { fill: none; stroke: var(--line); stroke-width: 2; }
+.qsvg .arrow { fill: var(--primary); }
+.qsvg .kb { fill: var(--fg); }
+.qsvg .nt { fill: var(--fg-3); font-size: 11px; font-weight: 700; text-anchor: middle; }
+.qt { flex: 1; min-width: 0; }
+.qt h2 { padding: 0; }
+.qd { margin: 4px 0 2px; font-size: 1.05rem; }
+.qd b { font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; }
+.qt .sub { margin: 2px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tile { min-width: 0; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.tile .k { font-size: .74rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--fg-3); }
+.tile .v { margin-top: 4px; font-weight: 700; overflow-wrap: anywhere; }
+.tile .t { color: var(--fg-2); font-size: .88rem; }
+.chipbar { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 6px; padding-bottom: 6px; scrollbar-width: none; }
+.chipbar::-webkit-scrollbar { display: none; }
+.chipb { flex: none; height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 17px; background: transparent; font-weight: 600; font-size: .88rem; cursor: pointer; }
+.chipb[aria-pressed="true"] { background: var(--primary-cont); color: var(--on-primary-cont); border-color: transparent; }
+.dy-m { margin: 16px 0 6px; font-family: var(--font-display); font-weight: 600; color: var(--primary); }
+.dy-row { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; padding: 10px 6px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; cursor: pointer; }
+.dy-row:hover { background: var(--surface-2); }
+.dy-date { flex: none; width: 44px; text-align: center; }
+.dy-date b { display: block; font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dy-date span { font-size: .7rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--fg-3); }
+.dy-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dy-title { font-weight: 600; overflow-wrap: anywhere; }
+.dy-sub { font-size: .84rem; color: var(--fg-2); }
+.dy-tag { flex: none; padding: 2px 10px; border-radius: 12px; font-size: .72rem; font-weight: 700; color: var(--hc); background: color-mix(in srgb, var(--hc) 14%, transparent); }
+
+/* Ajanda görünümü */
+.agenda { display: flex; flex-direction: column; gap: 4px; }
+.ag-month { margin: 14px 0 4px; font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--vv, var(--primary)); }
+.ag-row { display: flex; gap: 14px; padding: 10px 6px; border-top: 1px solid var(--line); }
+.ag-date { flex: none; width: 46px; text-align: center; }
+.ag-date b { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ag-date span { font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--fg-3); }
+.ag-row.today .ag-date b { color: var(--vv, var(--primary)); }
+.ag-items { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ag-hol { padding: 8px 0; color: var(--hol); font-weight: 600; font-size: .9rem; }
+.agenda .ev { padding-left: 0; }
+
+.foot { margin: 18px 4px 0; font-size: .8rem; color: var(--fg-3); }
+
+/* Yüzen ekle düğmesi */
+.fab {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  display: flex; align-items: center; gap: 10px;
+  height: 56px; padding: 0 22px 0 18px;
+  border: 0; border-radius: 18px;
+  background: color-mix(in srgb, var(--vv, var(--primary)) 22%, var(--surface)); color: var(--vv, var(--primary));
+  font-weight: 700; font-size: .98rem;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.fab svg { width: 24px; height: 24px; }
+.fab:active { transform: scale(.97); }
+
+/* Etkinlik formu */
+.scrim {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(10, 16, 13, .45);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.sheet {
+  width: 100%; max-width: 460px; max-height: 94%;
+  overflow-y: auto;
+  background: var(--surface); color: var(--fg);
+  border-radius: 24px 24px 0 0;
+  padding: 18px max(18px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: var(--shadow);
+}
+@media (min-width: 640px) {
+  .scrim { align-items: center; }
+  .sheet { border-radius: 24px; max-height: 90%; padding-bottom: 18px; }
+}
+.sheet h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .lbl { font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-3); }
+.in {
+  width: 100%; min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface-2); color: var(--fg);
+  font: inherit;
+}
+.in.title { font-size: 1.1rem; font-weight: 600; }
+textarea.in { resize: vertical; min-height: 64px; }
+.row { display: flex; gap: 10px; }
+.row > .field { flex: 1; }
+.sw-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sw-row label { font-weight: 600; }
+.switch { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 14px; background: var(--line); position: relative; cursor: pointer; flex: none; transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--fg-3); transition: transform .15s, background .15s; }
+.switch:checked { background: var(--primary); }
+.switch:checked::after { transform: translateX(20px); background: var(--on-primary); }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { position: relative; cursor: pointer; }
+.swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.swatch span { display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--c); border: 3px solid transparent; background-clip: padding-box; box-shadow: 0 0 0 0 var(--c); }
+.swatch input:checked + span { border-color: var(--surface); box-shadow: 0 0 0 2px var(--fg); }
+.err { margin: 0; color: var(--hol); font-weight: 600; font-size: .9rem; }
+.acts { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+.acts .sp { flex: 1; }
+.btn { height: 42px; padding: 0 20px; border: 0; border-radius: 21px; font-weight: 700; cursor: pointer; background: transparent; color: var(--fg-2); }
+.btn:hover { background: var(--surface-2); }
+.btn.main { background: var(--primary); color: var(--on-primary); }
+.btn.main:hover { background: var(--primary); filter: brightness(1.08); }
+.btn.del { color: var(--hol); }
+.btn.del.armed { background: var(--hol); color: var(--surface); }
+
+.field.fit { flex: 0 0 auto; }
+.row > .field.fit { flex: 0 0 auto; }
+.field.fit .switch { margin-top: 4px; }
+.more { align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 6px 2px; border: 0; background: transparent; color: var(--primary); font-weight: 700; cursor: pointer; }
+.more::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.more[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-2px); }
+.more-box { display: flex; flex-direction: column; gap: 14px; }
+.more-box[hidden] { display: none; }
+
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheetDown { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes popIn { from { transform: translateY(16px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+.scrim { animation: fadeIn .2s ease-out; }
+.scrim:not([hidden]) .sheet { animation: sheetUp .3s cubic-bezier(.2, .85, .25, 1); }
+.scrim.closing { animation: fadeOut .2s ease-in forwards; }
+.scrim.closing .sheet { animation: sheetDown .2s ease-in forwards; }
+@media (min-width: 640px) {
+  .scrim:not([hidden]) .sheet { animation: popIn .22s ease-out; }
+  .scrim.closing .sheet { animation: fadeOut .2s ease-in forwards; }
+}
+
+/* Bildirim */
+.toast {
+  position: fixed; z-index: 30;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 14px;
+  max-width: calc(100% - 32px);
+  padding: 12px 16px; border-radius: 14px;
+  background: var(--fg); color: var(--bg);
+  font-size: .92rem; font-weight: 500;
+  box-shadow: var(--shadow);
+}
+.toast button { border: 0; background: transparent; color: var(--primary-cont); font-weight: 700; cursor: pointer; padding: 4px 6px; }
+:root[data-theme="dark"] .toast button { color: var(--primary); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toast button { color: var(--primary); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .fab:active { transform: none; } }
+</style>
+
+<div class="app">
+  <div id="secCal">
+  <header class="bar">
+    <div class="bar-l">
+      <button class="icon" id="prev" aria-label="Önceki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="title">Takvim</h1>
+      <button class="icon" id="next" aria-label="Sonraki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="bar-m">
+    <button type="button" class="hjbtn" id="hjBtn" aria-pressed="false" aria-label="Hicri önemli günleri göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-5a7 7 0 0 1 14 0v5M3 20h18M12 8V3M10.5 4.5h3"/></svg>Hicri</button>
+    <button type="button" class="icon js-cfg" id="cfgBtn" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg></button>
+    </div>
+    <div class="bar-r">
+      <div class="seg" role="group" aria-label="Görünüm">
+        <button type="button" data-view="day" aria-pressed="false" style="--vc:var(--v-day)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Bugün</span></button>
+        <button type="button" data-view="week" aria-pressed="false" style="--vc:var(--v-week)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M12 5v14M16 5v14"/></svg><span>Hafta</span></button>
+        <button type="button" data-view="month" aria-pressed="false" style="--vc:var(--v-month)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Ay</span></button>
+        <button type="button" data-view="year" aria-pressed="false" style="--vc:var(--v-year)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Yıl</span></button>
+        <button type="button" data-view="agenda" aria-pressed="false" style="--vc:var(--v-agenda)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Ajanda</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside class="nudge" id="nudge" hidden aria-live="polite"></aside>
+    <section class="layout" id="monthView">
+      <div class="cal">
+        <div class="wd" id="wd"></div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <aside class="day" id="day" aria-live="polite"></aside>
+    </section>
+    <section id="dayView" hidden></section>
+    <section id="weekView" class="week" hidden></section>
+    <section id="yearView" hidden><div class="year" id="yearGrid"></div><aside class="day yday" id="yearDay" aria-live="polite"></aside></section>
+    <section id="agendaView" class="agenda" hidden></section>
+  </main>
+  <p class="foot" id="sync"></p>
+  <p class="foot" id="hjNote" hidden>Hicri günler 2026 ve 2027 için Diyanet takvimine göre. Diğer yıllar, ay başları ve Eyyam-ı Beyz hesapla bulunur, "tahmini" yazar ve bir gün oynayabilir.</p>
+  </div>
+
+  <section id="secImsak" class="sec" hidden>
+    <header class="bar sbar">
+      <div class="bar-l"><h1>İmsakiye</h1></div>
+      <button type="button" class="icon js-cfg" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg></button>
+    </header>
+    <div class="imctl">
+      <label class="selw"><span class="lbl">Şehir</span><select class="in" id="imCity"></select></label>
+      <div class="imnav">
+        <button type="button" class="icon" id="imPrev" aria-label="Önceki gün"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="pill" id="imToday">Bugün</button>
+        <button type="button" class="icon" id="imNext" aria-label="Sonraki gün"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="hero" id="imHero" hidden aria-live="off"></div>
+    <div id="imList"></div>
+    <div id="imQibla"></div>
+    <div id="imRam"></div>
+    <p class="foot">Vakitler şehir merkezine göre hesapla bulunur. Diyanet'in ilan ettiği vakitlerden 1 dakika kadar farklı olabilir, ilçeler arasında birkaç dakika fark vardır. Mekke, Medine ve Cidde'de Umm el-Kura yöntemi kullanılır, yerel ilandan birkaç dakika farklı olabilir.</p>
+  </section>
+
+  <section id="secDays" class="sec" hidden>
+    <header class="bar sbar">
+      <div class="bar-l"><h1>Önemli günler</h1></div>
+      <button type="button" class="icon js-cfg" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg></button>
+    </header>
+    <div id="dyBody"></div>
+  </section>
+</div>
+
+<nav class="nav" id="nav" aria-label="Bölümler"><div class="nav-in">
+  <button type="button" data-sec="cal" aria-current="page"><span class="pw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Takvim</button>
+  <button type="button" data-sec="imsak"><span class="pw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3M4.6 10.6l1.6 1.6M19.4 10.6l-1.6 1.6"/></svg></span>İmsakiye</button>
+  <button type="button" data-sec="days"><span class="pw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>Önemli günler</button>
+</div></nav>
+
+<button class="fab" id="fab" aria-label="Etkinlik ekle">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  Ekle
+</button>
+
+<div class="scrim" id="editor" hidden>
+  <form class="sheet" id="edForm" role="dialog" aria-modal="true" aria-labelledby="edH" novalidate>
+    <h3 id="edH">Yeni etkinlik</h3>
+    <div class="field">
+      <label for="fTitle">Başlık</label>
+      <input class="in title" id="fTitle" type="text" maxlength="120" placeholder="Etkinlik adı" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="fDate">Tarih</label>
+        <input class="in" id="fDate" type="date">
+      </div>
+      <div class="field fit">
+        <label for="fAll">Tüm gün</label>
+        <input class="switch" id="fAll" type="checkbox" role="switch">
+      </div>
+    </div>
+    <div class="row" id="timeRow">
+      <div class="field">
+        <label for="fStart">Başlangıç</label>
+        <input class="in" id="fStart" type="time">
+      </div>
+      <div class="field">
+        <label for="fEnd">Bitiş</label>
+        <input class="in" id="fEnd" type="time">
+      </div>
+    </div>
+    <button type="button" class="more" id="btnMore" aria-expanded="false" aria-controls="moreBox">Renk ve not</button>
+    <div class="more-box" id="moreBox" hidden>
+      <div class="field">
+        <span class="lbl" id="colLbl">Renk</span>
+        <div class="swatches" role="radiogroup" aria-labelledby="colLbl" id="swatches"></div>
+      </div>
+      <div class="field">
+        <label for="fNote">Not</label>
+        <textarea class="in" id="fNote" maxlength="600" placeholder="İstersen kısa bir not ekle"></textarea>
+      </div>
+    </div>
+    <p class="err" id="edErr" role="alert" hidden></p>
+    <div class="acts">
+      <button type="button" class="btn del" id="btnDel" hidden>Sil</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="btnCancel">Vazgeç</button>
+      <button type="submit" class="btn main">Kaydet</button>
+    </div>
+  </form>
+</div>
+
+<div class="scrim" id="cfgSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfgH">
+    <h3 id="cfgH">Ayarlar</h3>
+    <section class="cfg-sec">
+      <h4>Oruç günleri</h4>
+      <label class="opt"><span>Takvimde göster</span><input class="switch" id="cFast" type="checkbox" role="switch"></label>
+      <div class="cfg-list" id="cFt"></div>
+    </section>
+    <section class="cfg-sec">
+      <h4>Hatırlatma</h4>
+      <label class="opt"><span>Hatırlat</span><input class="switch" id="cRemind" type="checkbox" role="switch"></label>
+      <div class="field"><span class="lbl" id="cLeadL">Ne zaman</span><div class="leads" id="cLead" role="group" aria-labelledby="cLeadL"></div></div>
+      <div class="field"><label for="cTime">Saat</label><input class="in" id="cTime" type="time"></div>
+      <div class="field"><span class="lbl">Neleri hatırlat</span><div class="cfg-list" id="cCt"></div></div>
+    </section>
+    <section class="cfg-sec">
+      <h4>Yaklaşan hatırlatmalar</h4>
+      <ul class="up" id="cUp"></ul>
+      <p class="small">Hatırlatmalar şimdilik sayfayı açtığında üstte görünür. Telefona bildirim olarak gelmesi için uygulamanın APK sürümü gerekir. Bu ayarlar hesabında saklanır, o sürümde aynen kullanılabilir.</p>
+    </section>
+    <div class="acts"><span class="sp"></span><button type="button" class="btn main" id="cfgDone">Bitti</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button type="button" id="toastBtn" hidden>Geri al</button></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var LS = 'takvimim.v1';
+  var WD = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  // Sabit tarihli resmî tatiller: [kısa ad, tam ad]
+  var HOL = {
+    '1-1': ['Yılbaşı', 'Yılbaşı'],
+    '4-23': ['23 Nisan', 'Ulusal Egemenlik ve Çocuk Bayramı'],
+    '5-1': ['1 Mayıs', 'Emek ve Dayanışma Günü'],
+    '5-19': ['19 Mayıs', 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı'],
+    '7-15': ['15 Temmuz', 'Demokrasi ve Millî Birlik Günü'],
+    '8-30': ['Zafer Bayramı', 'Zafer Bayramı'],
+    '10-29': ['Cumhuriyet', 'Cumhuriyet Bayramı']
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var key = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var parse = function (k) { var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var holOf = function (k) { var p = k.split('-'); return HOL[Number(p[1]) + '-' + Number(p[2])] || null; };
+  var longDate = function (k) { return parse(k).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+  var newId = function () { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+
+  /* ---------- Hicri günler ---------- */
+  var HJ_NAMES = {
+    'hicri-yilbasi': ['Hicri yılbaşı', 'Hicri yılbaşı (1 Muharrem)', 'gun'],
+    'asure': ['Aşure günü', 'Aşure günü (10 Muharrem)', 'gun'],
+    'mevlid': ['Mevlid Kandili', 'Mevlid Kandili', 'kandil'],
+    'm2': ['Safer başı', 'Safer ayı başlıyor', 'ay'],
+    'm3': ['Rebiülevvel başı', 'Rebiülevvel ayı başlıyor', 'ay'],
+    'm4': ['Rebiülahir başı', 'Rebiülahir ayı başlıyor', 'ay'],
+    'm5': ['Cemaziyelevvel başı', 'Cemaziyelevvel ayı başlıyor', 'ay'],
+    'm6': ['Cemaziyelahir başı', 'Cemaziyelahir ayı başlıyor', 'ay'],
+    'm7': ['Recep başı', 'Recep ayı başlıyor, üç aylar başlar', 'gun'],
+    'regaip': ['Regaip Kandili', 'Regaip Kandili', 'kandil'],
+    'miraç': ['Miraç Kandili', 'Miraç Kandili', 'kandil'],
+    'm8': ['Şaban başı', 'Şaban ayı başlıyor', 'gun'],
+    'berat': ['Berat Kandili', 'Berat Kandili', 'kandil'],
+    'm9': ['Ramazan başı', 'Ramazan ayı başlıyor, ilk oruç', 'gun'],
+    'kadir': ['Kadir Gecesi', 'Kadir Gecesi', 'kandil'],
+    'arefe-r': ['Bayram arefesi', 'Ramazan Bayramı arefesi', 'bayram'],
+    'b-r1': ['Ramazan Bayramı', 'Ramazan Bayramı, 1. gün', 'bayram'],
+    'b-r2': ['Ramazan Bayramı', 'Ramazan Bayramı, 2. gün', 'bayram'],
+    'b-r3': ['Ramazan Bayramı', 'Ramazan Bayramı, 3. gün', 'bayram'],
+    'm11': ['Zilkade başı', 'Zilkade ayı başlıyor', 'ay'],
+    'm12': ['Zilhicce başı', 'Zilhicce ayı başlıyor', 'ay'],
+    'arefe-k': ['Bayram arefesi', 'Kurban Bayramı arefesi', 'bayram'],
+    'b-k1': ['Kurban Bayramı', 'Kurban Bayramı, 1. gün', 'bayram'],
+    'b-k2': ['Kurban Bayramı', 'Kurban Bayramı, 2. gün', 'bayram'],
+    'b-k3': ['Kurban Bayramı', 'Kurban Bayramı, 3. gün', 'bayram'],
+    'b-k4': ['Kurban Bayramı', 'Kurban Bayramı, 4. gün', 'bayram']
+  };
+  var HJ_RANK = { bayram: 0, kandil: 1, gun: 2, ay: 3 };
+  // Diyanet takvimine göre kesin tarihler [tarih, gün kimliği]
+  var HJ_FIX = [
+    ['2026-01-15', 'miraç'], ['2026-02-02', 'berat'], ['2026-02-19', 'm9'], ['2026-03-16', 'kadir'],
+    ['2026-03-19', 'arefe-r'], ['2026-03-20', 'b-r1'], ['2026-03-21', 'b-r2'], ['2026-03-22', 'b-r3'],
+    ['2026-05-26', 'arefe-k'], ['2026-05-27', 'b-k1'], ['2026-05-28', 'b-k2'], ['2026-05-29', 'b-k3'], ['2026-05-30', 'b-k4'],
+    ['2026-06-16', 'hicri-yilbasi'], ['2026-06-25', 'asure'], ['2026-08-24', 'mevlid'],
+    ['2026-12-10', 'm7'], ['2026-12-10', 'regaip'],
+    ['2027-01-04', 'miraç'], ['2027-01-09', 'm8'], ['2027-01-22', 'berat'], ['2027-02-08', 'm9'], ['2027-03-05', 'kadir'],
+    ['2027-03-08', 'arefe-r'], ['2027-03-09', 'b-r1'], ['2027-03-10', 'b-r2'], ['2027-03-11', 'b-r3'],
+    ['2027-05-15', 'arefe-k'], ['2027-05-16', 'b-k1'], ['2027-05-17', 'b-k2'], ['2027-05-18', 'b-k3'], ['2027-05-19', 'b-k4'],
+    ['2027-06-06', 'hicri-yilbasi'], ['2027-06-15', 'asure'], ['2027-08-13', 'mevlid'],
+    ['2027-11-29', 'm7'], ['2027-12-02', 'regaip'], ['2027-12-24', 'miraç']
+  ];
+  var hjCache = {};
+  var hijriOn = false;
+  try { hijriOn = localStorage.getItem('takvimim.hijri') === '1'; } catch (e) { }
+
+  // Diyanet tarihi olmayan yıllar ve ay başları için hesapla bulunan tahmini günler
+  function hjCompute(y) {
+    var map = {}, fmt;
+    try { fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }); } catch (e) { return map; }
+    var N = 368, parts = [], i;
+    try {
+      for (i = 0; i < N; i++) {
+        var d = new Date(y, 0, i, 12), o = {};
+        fmt.formatToParts(d).forEach(function (x) { o[x.type] = x.value; });
+        var m = Number(o.month), dd = Number(o.day);
+        if (!(m >= 1 && m <= 12 && dd >= 1)) return {};
+        parts.push({ d: d, m: m, dd: dd });
+      }
+    } catch (e) { return {}; }
+    function add(j, id) {
+      var d = parts[j].d;
+      if (d.getFullYear() !== y) return;
+      var k = key(d);
+      (map[k] = map[k] || []).push({ id: id, est: true });
+    }
+    for (i = 1; i < N - 1; i++) {
+      var q = parts[i], nx = parts[i + 1];
+      if (q.dd === 1 && q.m !== 10) add(i, q.m === 1 ? 'hicri-yilbasi' : 'm' + q.m);
+      if (q.m === 1 && q.dd === 10) add(i, 'asure');
+      if (q.m === 3 && q.dd === 11) add(i, 'mevlid');
+      if (q.m === 7 && q.dd <= 7 && q.d.getDay() === 4) add(i, 'regaip');
+      if (q.m === 7 && q.dd === 26) add(i, 'miraç');
+      if (q.m === 8 && q.dd === 14) add(i, 'berat');
+      if (q.m === 9 && q.dd === 26) add(i, 'kadir');
+      if (nx.m === 10 && nx.dd === 1) add(i, 'arefe-r');
+      if (q.m === 10 && q.dd <= 3) add(i, 'b-r' + q.dd);
+      if (nx.m === 12 && nx.dd === 10) add(i, 'arefe-k');
+      if (q.m === 12 && q.dd >= 10 && q.dd <= 13) add(i, 'b-k' + (q.dd - 9));
+    }
+    return map;
+  }
+
+  function hjMerged(y) {
+    if (hjCache[y]) return hjCache[y];
+    var out = {}, fixed = {};
+    HJ_FIX.forEach(function (f) {
+      (fixed[f[1]] = fixed[f[1]] || []).push(f[0]);
+      if (Number(f[0].slice(0, 4)) === y) (out[f[0]] = out[f[0]] || []).push({ id: f[1], est: false });
+    });
+    var comp = hjCompute(y);
+    Object.keys(comp).forEach(function (k) {
+      comp[k].forEach(function (e) {
+        var near = (fixed[e.id] || []).some(function (fk) { return Math.abs(parse(fk) - parse(k)) <= 3 * 86400000 + 3600000; });
+        if (!near) (out[k] = out[k] || []).push(e);
+      });
+    });
+    Object.keys(out).forEach(function (k) {
+      out[k].sort(function (a, b) { return HJ_RANK[HJ_NAMES[a.id][2]] - HJ_RANK[HJ_NAMES[b.id][2]]; });
+    });
+    hjCache[y] = out;
+    return out;
+  }
+  function hij(k) {
+    var y = Number(k.slice(0, 4)), out = [];
+    if (hijriOn) out = out.concat(hjMerged(y)[k] || []);
+    if (cfg.fast) out = out.concat((fastRaw(y)[k] || []).filter(function (e) { return cfg.fastTypes[e.id.slice(2)] !== false; }));
+    return out;
+  }
+  function hjChips(k) {
+    return hij(k).map(function (e) {
+      var n = HJ_NAMES[e.id];
+      return '<span class="chip hj" style="--hc:var(--hj-' + n[2] + ')">' + (n[2] === 'oruc' ? '◐︎ ' : '☾︎ ') + esc(n[0]) + '</span>';
+    });
+  }
+  function hjLines(k) {
+    return hij(k).map(function (e) {
+      var n = HJ_NAMES[e.id];
+      return '<p class="hj-line' + (n[2] === 'oruc' ? ' t-oruc' : '') + '" style="--hc:var(--hj-' + n[2] + ')"><span>' + esc(n[1]) + (e.est ? ' <small>(tahmini)</small>' : '') + '</span></p>';
+    }).join('');
+  }
+  function hjLabel(k) {
+    var l = hij(k).map(function (e) { return HJ_NAMES[e.id][1]; });
+    return l.length ? ', ' + l.join(', ') : '';
+  }
+
+  /* ---------- Şehirler ---------- */
+  var CITIES = [
+    ['Adana', 37.00, 35.32], ['Adıyaman', 37.76, 38.28], ['Afyonkarahisar', 38.76, 30.54], ['Ağrı', 39.72, 43.05], ['Aksaray', 38.37, 34.03],
+    ['Amasya', 40.65, 35.83], ['Ankara', 39.93, 32.86], ['Antalya', 36.90, 30.70], ['Ardahan', 41.11, 42.70], ['Artvin', 41.18, 41.82],
+    ['Aydın', 37.85, 27.84], ['Balıkesir', 39.65, 27.89], ['Bartın', 41.64, 32.34], ['Batman', 37.89, 41.13], ['Bayburt', 40.26, 40.23],
+    ['Bilecik', 40.14, 29.98], ['Bingöl', 38.88, 40.50], ['Bitlis', 38.40, 42.11], ['Bolu', 40.74, 31.61], ['Burdur', 37.72, 30.29],
+    ['Bursa', 40.18, 29.06], ['Çanakkale', 40.15, 26.41], ['Çankırı', 40.60, 33.62], ['Çorum', 40.55, 34.95], ['Denizli', 37.78, 29.09],
+    ['Diyarbakır', 37.91, 40.24], ['Düzce', 40.84, 31.16], ['Edirne', 41.68, 26.56], ['Elazığ', 38.67, 39.22], ['Erzincan', 39.75, 39.49],
+    ['Erzurum', 39.90, 41.27], ['Eskişehir', 39.78, 30.52], ['Gaziantep', 37.07, 37.38], ['Giresun', 40.91, 38.39], ['Gümüşhane', 40.46, 39.48],
+    ['Hakkâri', 37.58, 43.74], ['Hatay', 36.20, 36.16], ['Iğdır', 39.92, 44.05], ['Isparta', 37.76, 30.55], ['İstanbul', 41.01, 28.98],
+    ['İzmir', 38.42, 27.14], ['Kahramanmaraş', 37.58, 36.94], ['Karabük', 41.20, 32.62], ['Karaman', 37.18, 33.23], ['Kars', 40.60, 43.10],
+    ['Kastamonu', 41.38, 33.78], ['Kayseri', 38.73, 35.48], ['Kırıkkale', 39.85, 33.52], ['Kırklareli', 41.74, 27.22], ['Kırşehir', 39.15, 34.17],
+    ['Kilis', 36.72, 37.12], ['Kocaeli', 40.77, 29.92], ['Konya', 37.87, 32.48], ['Kütahya', 39.42, 29.98], ['Malatya', 38.35, 38.31],
+    ['Manisa', 38.61, 27.43], ['Mardin', 37.31, 40.74], ['Mersin', 36.80, 34.64], ['Muğla', 37.22, 28.36], ['Muş', 38.74, 41.49],
+    ['Nevşehir', 38.62, 34.71], ['Niğde', 37.97, 34.68], ['Ordu', 40.98, 37.88], ['Osmaniye', 37.07, 36.25], ['Rize', 41.02, 40.52],
+    ['Sakarya', 40.77, 30.40], ['Samsun', 41.29, 36.33], ['Siirt', 37.93, 41.94], ['Sinop', 42.03, 35.15], ['Sivas', 39.75, 37.02],
+    ['Şanlıurfa', 37.16, 38.79], ['Şırnak', 37.42, 42.46], ['Tekirdağ', 40.98, 27.51], ['Tokat', 40.31, 36.55], ['Trabzon', 41.00, 39.72],
+    ['Tunceli', 39.11, 39.55], ['Uşak', 38.68, 29.41], ['Van', 38.50, 43.38], ['Yalova', 40.65, 29.27], ['Yozgat', 39.82, 34.81], ['Zonguldak', 41.45, 31.80],
+    ['Mekke', 21.42, 39.83, 'sa'], ['Medine', 24.47, 39.61, 'sa'], ['Cidde', 21.54, 39.17, 'sa']
+  ];
+  var CITY_IDX = {};
+  CITIES.forEach(function (c, i) { CITY_IDX[c[0]] = i; });
+
+  /* ---------- Oruç ve hatırlatma ayarları ---------- */
+  HJ_NAMES['f-mt'] = ['Oruç', 'Sünnet oruç (Pazartesi/Perşembe)', 'oruc'];
+  HJ_NAMES['f-beyz'] = ['Eyyam-ı Beyz', 'Eyyam-ı Beyz orucu (ayın 13, 14, 15. günleri)', 'oruc'];
+  HJ_NAMES['f-asure'] = ['Aşure orucu', 'Aşure orucu (9–10 Muharrem)', 'oruc'];
+  HJ_NAMES['f-sevval'] = ['Şevval orucu', 'Şevval orucu (Şevval ayının 6 günü)', 'oruc'];
+  HJ_NAMES['f-arefe'] = ['Arefe orucu', 'Arefe günü orucu', 'oruc'];
+  HJ_NAMES['f-ramazan'] = ['Ramazan orucu', 'Ramazan orucu', 'oruc'];
+  HJ_RANK.oruc = 4;
+
+  // Ayarlar. Hesapta ve bu tarayıcıda saklanır; APK sürümü de aynı yapıyı okuyabilir.
+  var CFG_DEF = {
+    fast: false,
+    fastTypes: { mt: true, beyz: true, asure: true, sevval: true, arefe: true, ramazan: true },
+    remind: true,
+    city: 'İstanbul',
+    lead: [1],
+    time: '20:00',
+    cats: { bayram: true, kandil: true, gun: true, oruc: true, mt: false, ay: false, mine: false }
+  };
+  function mergeCfg(o) {
+    var c = JSON.parse(JSON.stringify(CFG_DEF));
+    if (!o || typeof o !== 'object') return c;
+    if (typeof o.fast === 'boolean') c.fast = o.fast;
+    if (typeof o.remind === 'boolean') c.remind = o.remind;
+    if (typeof o.city === 'string' && CITY_IDX[o.city] != null) c.city = o.city;
+    if (/^\d{2}:\d{2}$/.test(o.time || '')) c.time = o.time;
+    if (Array.isArray(o.lead)) {
+      c.lead = o.lead.map(Number).filter(function (n, i, a) { return [0, 1, 2, 7].indexOf(n) >= 0 && a.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
+    }
+    ['fastTypes', 'cats'].forEach(function (g) {
+      if (o[g] && typeof o[g] === 'object') {
+        Object.keys(c[g]).forEach(function (k) { if (typeof o[g][k] === 'boolean') c[g][k] = o[g][k]; });
+      }
+    });
+    return c;
+  }
+  var cfg = (function () {
+    try { return mergeCfg(JSON.parse(localStorage.getItem('takvimim.cfg') || 'null')); } catch (e) { return mergeCfg(null); }
+  })();
+  function saveCfg() {
+    try { localStorage.setItem('takvimim.cfg', JSON.stringify(cfg)); } catch (e) { }
+    persist();
+  }
+
+  // Oruç günleri
+  var fastCache = {}, hjFmt = null;
+  function hjDate(d) {
+    try {
+      if (!hjFmt) hjFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+      var o = {};
+      hjFmt.formatToParts(d).forEach(function (x) { o[x.type] = x.value; });
+      var m = Number(o.month), dd = Number(o.day);
+      return (m >= 1 && m <= 12 && dd >= 1) ? { m: m, d: dd, y: Number(o.year) } : null;
+    } catch (e) { return null; }
+  }
+  function hjList(y, id) {
+    var a = [];
+    [y - 1, y, y + 1].forEach(function (yy) {
+      var m = hjMerged(yy);
+      Object.keys(m).forEach(function (k) {
+        m[k].forEach(function (e) { if (e.id === id) a.push({ k: k, est: e.est }); });
+      });
+    });
+    return a.sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : 0; });
+  }
+  function fastRaw(y) {
+    if (fastCache[y]) return fastCache[y];
+    var map = {}, no = {}, i;
+    var put = function (k, id, est) {
+      if (k.slice(0, 4) !== String(y)) return;
+      (map[k] = map[k] || []).push({ id: id, est: !!est });
+    };
+    // Bayram günlerinde oruç tutulmaz
+    [y - 1, y, y + 1].forEach(function (yy) {
+      var m = hjMerged(yy);
+      Object.keys(m).forEach(function (k) { m[k].forEach(function (e) { if (/^b-[rk]\d$/.test(e.id)) no[k] = 1; }); });
+    });
+    var ends = hjList(y, 'arefe-r');
+    hjList(y, 'm9').forEach(function (st) {
+      var e = ends.filter(function (x) { return x.k >= st.k; })[0];
+      if (!e) return;
+      for (var k = st.k, n = 0; k <= e.k && n < 32; k = addDays(k, 1), n++) put(k, 'f-ramazan', st.est || e.est);
+    });
+    hjList(y, 'b-r1').forEach(function (b) { for (var j = 3; j <= 8; j++) put(addDays(b.k, j), 'f-sevval', b.est); });
+    hjList(y, 'asure').forEach(function (a) { put(addDays(a.k, -1), 'f-asure', a.est); put(a.k, 'f-asure', a.est); });
+    hjList(y, 'arefe-k').forEach(function (a) { put(a.k, 'f-arefe', a.est); });
+    for (i = 0; i < 366; i++) {
+      var d = new Date(y, 0, 1 + i, 12);
+      if (d.getFullYear() !== y) break;
+      var k2 = key(d), wd = d.getDay(), hd = hjDate(d);
+      if (hd && hd.d >= 13 && hd.d <= 15 && hd.m !== 9 && !(hd.m === 12 && hd.d === 13)) put(k2, 'f-beyz', true);
+      if (wd === 1 || wd === 4) put(k2, 'f-mt', false);
+    }
+    Object.keys(map).forEach(function (k) {
+      if (no[k]) { delete map[k]; return; }
+      if (map[k].length > 1) map[k] = map[k].filter(function (e) { return e.id !== 'f-mt'; });
+    });
+    fastCache[y] = map;
+    return map;
+  }
+
+  // Hatırlatılacak günler
+  var BAYRAM1 = ['arefe-r', 'arefe-k', 'b-r1', 'b-k1'];
+  var KANDIL = ['mevlid', 'regaip', 'miraç', 'berat', 'kadir'];
+  var GUN = ['hicri-yilbasi', 'asure', 'm7', 'm8', 'm9'];
+  var AYB = ['m2', 'm3', 'm4', 'm5', 'm6', 'm11', 'm12'];
+  function remCat(id, k) {
+    if (BAYRAM1.indexOf(id) >= 0) return 'bayram';
+    if (KANDIL.indexOf(id) >= 0) return 'kandil';
+    if (GUN.indexOf(id) >= 0) return 'gun';
+    if (AYB.indexOf(id) >= 0) return 'ay';
+    if (id === 'f-mt') return 'mt';
+    if (id === 'f-beyz' || id === 'f-asure' || id === 'f-sevval') {
+      var pk = addDays(k, -1), prev = fastRaw(Number(pk.slice(0, 4)))[pk] || [];
+      return prev.some(function (e) { return e.id === id; }) ? null : 'oruc';
+    }
+    return null;
+  }
+  function reminderItems(from, to) {
+    var out = [], k = from, g = 0, mine = cfg.cats.mine ? byDate() : {};
+    while (k <= to && g++ < 800) {
+      var y = Number(k.slice(0, 4));
+      (hjMerged(y)[k] || []).forEach(function (e) {
+        var c = remCat(e.id, k);
+        if (c && cfg.cats[c]) out.push({ date: k, id: e.id, est: e.est });
+      });
+      if (cfg.fast) {
+        (fastRaw(y)[k] || []).forEach(function (e) {
+          var c = remCat(e.id, k);
+          if (c && cfg.cats[c] && cfg.fastTypes[e.id.slice(2)] !== false) out.push({ date: k, id: e.id, est: e.est });
+        });
+      }
+      (mine[k] || []).forEach(function (e) { out.push({ date: k, id: 'mine', own: e, est: false }); });
+      k = addDays(k, 1);
+    }
+    return out;
+  }
+  function itTitle(it) { return it.own ? it.own.title : HJ_NAMES[it.id][1]; }
+  function dayDiff(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+  function leadText(L) { return L === 0 ? 'aynı gün' : L === 7 ? '1 hafta önce' : L + ' gün önce'; }
+
+  function renderNudge() {
+    var el = $('nudge');
+    if (!cfg.remind || !cfg.lead.length) { el.hidden = true; return; }
+    var maxL = Math.max.apply(null, cfg.lead);
+    var items = reminderItems(today, addDays(today, maxL));
+    if (!items.length) { el.hidden = true; return; }
+    el.innerHTML = items.slice(0, 4).map(function (it) {
+      var n = dayDiff(today, it.date);
+      var when = n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : n + ' gün sonra';
+      return '<div class="nl"><span class="nw">' + when + '</span><span>' + esc(itTitle(it)) + (it.est ? ' <small>(tahmini)</small>' : '') + '</span></div>';
+    }).join('');
+    el.hidden = false;
+  }
+  function upcoming(n) {
+    var now = new Date(), tm = cfg.time.split(':'), out = [];
+    reminderItems(today, addDays(today, 180)).forEach(function (it) {
+      cfg.lead.forEach(function (L) {
+        var f = parse(it.date);
+        f.setDate(f.getDate() - L);
+        f.setHours(Number(tm[0]), Number(tm[1]), 0, 0);
+        if (f >= now) out.push({ f: f, L: L, it: it });
+      });
+    });
+    out.sort(function (a, b) { return a.f - b.f; });
+    return out.slice(0, n);
+  }
+  // UI-BEGIN
+  var FT = [['mt', 'Pazartesi ve Perşembe'], ['beyz', 'Eyyam-ı Beyz (ayın 13, 14, 15. günleri)'], ['asure', 'Aşure orucu (9–10 Muharrem)'], ['sevval', 'Şevval ayının 6 günü'], ['arefe', 'Arefe günü'], ['ramazan', 'Ramazan']];
+  var CT = [['bayram', 'Bayramlar ve arefeler'], ['kandil', 'Kandiller ve Kadir Gecesi'], ['gun', 'Özel günler (Hicri yılbaşı, Aşure, Recep, Şaban ve Ramazan başı)'], ['oruc', 'Özel oruç günleri (Eyyam-ı Beyz, Aşure, Şevval)'], ['mt', 'Pazartesi ve Perşembe orucu'], ['ay', 'Diğer ay başları'], ['mine', 'Kendi etkinliklerim']];
+  var LT = [[0, 'Aynı gün'], [1, '1 gün önce'], [2, '2 gün önce'], [7, '1 hafta önce']];
+  var cfgFocus = null;
+
+  function buildCfg() {
+    $('cFt').innerHTML = FT.map(function (f) { return '<label class="opt"><input type="checkbox" data-ft="' + f[0] + '"><span>' + esc(f[1]) + '</span></label>'; }).join('');
+    $('cCt').innerHTML = CT.map(function (f) { return '<label class="opt"><input type="checkbox" data-ct="' + f[0] + '"><span>' + esc(f[1]) + '</span></label>'; }).join('');
+    $('cLead').innerHTML = LT.map(function (l) { return '<button type="button" class="lead" data-lead="' + l[0] + '" aria-pressed="false">' + l[1] + '</button>'; }).join('');
+  }
+  function renderUp() {
+    var u = cfg.remind ? upcoming(6) : [];
+    $('cUp').innerHTML = u.length ? u.map(function (x) {
+      return '<li><time>' + esc(x.f.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + cfg.time) + '</time><span>' +
+        esc(itTitle(x.it)) + ' <small>(' + leadText(x.L) + (x.it.est ? ', tahmini' : '') + ')</small></span></li>';
+    }).join('') : '<li class="small">Seçtiğin ayarlara göre yaklaşan hatırlatma yok.</li>';
+  }
+  function syncCfg() {
+    $('cFast').checked = cfg.fast;
+    $('cRemind').checked = cfg.remind;
+    $('cTime').value = cfg.time;
+    $('cTime').disabled = !cfg.remind;
+    document.querySelectorAll('[data-ft]').forEach(function (c) { c.checked = cfg.fastTypes[c.dataset.ft] !== false; c.disabled = !cfg.fast; });
+    document.querySelectorAll('[data-ct]').forEach(function (c) { c.checked = !!cfg.cats[c.dataset.ct]; c.disabled = !cfg.remind; });
+    document.querySelectorAll('.lead').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(cfg.lead.indexOf(Number(b.dataset.lead)) >= 0));
+      b.disabled = !cfg.remind;
+    });
+    renderUp();
+  }
+  function afterCfg() { saveCfg(); syncCfg(); render(); }
+  function openCfg() {
+    cfgFocus = document.activeElement;
+    syncCfg();
+    $('cfgSheet').hidden = false;
+    $('cfgDone').focus();
+  }
+  function closeCfg() {
+    $('cfgSheet').hidden = true;
+    if (cfgFocus && cfgFocus.focus && document.contains(cfgFocus)) cfgFocus.focus();
+  }
+  buildCfg();
+  document.querySelectorAll('.js-cfg').forEach(function (b) { b.addEventListener('click', openCfg); });
+  $('cfgDone').addEventListener('click', closeCfg);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cfgSheet').hidden) closeCfg(); });
+  $('cfgSheet').addEventListener('click', function (e) {
+    if (e.target === $('cfgSheet')) { closeCfg(); return; }
+    var b = e.target.closest ? e.target.closest('.lead') : null;
+    if (!b || b.disabled) return;
+    var n = Number(b.dataset.lead), i = cfg.lead.indexOf(n);
+    if (i >= 0) cfg.lead.splice(i, 1); else cfg.lead.push(n);
+    cfg.lead.sort(function (a, c) { return a - c; });
+    afterCfg();
+  });
+  $('cfgSheet').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.dataset.ft) cfg.fastTypes[t.dataset.ft] = t.checked;
+    else if (t.dataset.ct) cfg.cats[t.dataset.ct] = t.checked;
+    else if (t.id === 'cFast') cfg.fast = t.checked;
+    else if (t.id === 'cRemind') cfg.remind = t.checked;
+    else if (t.id === 'cTime') { if (/^\d{2}:\d{2}$/.test(t.value)) cfg.time = t.value; else return; }
+    else return;
+    afterCfg();
+  });
+
+  /* ---------- Bölümler: İmsakiye ve Önemli günler ---------- */
+  var HJM = ['Muharrem', 'Safer', 'Rebiülevvel', 'Rebiülahir', 'Cemaziyelevvel', 'Cemaziyelahir', 'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'];
+  var SECS = ['cal', 'imsak', 'days'];
+  var sec = 'cal';
+  try { var ss = localStorage.getItem('takvimim.sec'); if (SECS.indexOf(ss) >= 0) sec = ss; } catch (e) { }
+  var imDate = null, imRamOpen = false, dyFilter = 'all';
+  var VK = [['İmsak', 'sahur sonu'], ['Güneş', ''], ['Öğle', ''], ['İkindi', ''], ['Akşam', 'iftar'], ['Yatsı', '']];
+
+  // Vakit hesabı (güneşin konumundan). Türkiye'de sabit UTC+3.
+  var PT_ADJ = [0, -7, 5, 4, 7, 0]; // Diyanet'in ihtiyat payları: imsak, güneş, öğle, ikindi, akşam, yatsı (dk)
+  function ptRad(d) { return d * Math.PI / 180; }
+  function ptDeg(r) { return r * 180 / Math.PI; }
+  function ptJd(y, m, d) {
+    if (m <= 2) { y--; m += 12; }
+    var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  }
+  function ptSun(j) {
+    var T = (j - 2451545) / 36525;
+    var L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
+    var M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+    var e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+    var C = Math.sin(ptRad(M)) * (1.914602 - T * (0.004817 + 0.000014 * T)) + Math.sin(ptRad(2 * M)) * (0.019993 - 0.000101 * T) + Math.sin(ptRad(3 * M)) * 0.000289;
+    var om = 125.04 - 1934.136 * T, lam = L0 + C - 0.00569 - 0.00478 * Math.sin(ptRad(om));
+    var eps = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60 + 0.00256 * Math.cos(ptRad(om));
+    var y = Math.pow(Math.tan(ptRad(eps / 2)), 2);
+    var eq = 4 * ptDeg(y * Math.sin(2 * ptRad(L0)) - 2 * e * Math.sin(ptRad(M)) + 4 * e * y * Math.sin(ptRad(M)) * Math.cos(2 * ptRad(L0)) - 0.5 * y * y * Math.sin(4 * ptRad(L0)) - 1.25 * e * e * Math.sin(2 * ptRad(M)));
+    return { decl: ptDeg(Math.asin(Math.sin(ptRad(eps)) * Math.sin(ptRad(lam)))), eq: eq };
+  }
+  // Döner: [imsak, güneş, öğle, ikindi, akşam, yatsı] gece yarısından sonraki dakika olarak (tam sayı)
+  function prayerTimes(lat, lon, k, mt) {
+    var p = k.split('-').map(Number), j0 = ptJd(p[0], p[1], p[2]);
+    var n = 720 - 4 * lon - ptSun(j0 + 0.5).eq;
+    n = 720 - 4 * lon - ptSun(j0 + n / 1440).eq;
+    var S = ptSun(j0 + n / 1440), phi = ptRad(lat), dl = ptRad(S.decl);
+    var ha = function (a) {
+      var c = (Math.sin(ptRad(-a)) - Math.sin(phi) * Math.sin(dl)) / (Math.cos(phi) * Math.cos(dl));
+      return ptDeg(Math.acos(Math.max(-1, Math.min(1, c)))) * 4;
+    };
+    var asrA = ptDeg(Math.atan(1 / (1 + Math.tan(Math.abs(phi - dl)))));
+    var cA = (Math.sin(ptRad(asrA)) - Math.sin(phi) * Math.sin(dl)) / (Math.cos(phi) * Math.cos(dl));
+    var haAsr = ptDeg(Math.acos(Math.max(-1, Math.min(1, cA)))) * 4;
+    var sa = mt === 'sa'; // Umm el-Kura: imsak 18,5°, yatsı akşamdan 90 dk sonra, ihtiyat payı yok
+    var raw = [n - ha(sa ? 18.5 : 18), n - ha(0.833), n, n + haAsr, n + ha(0.833), sa ? n + ha(0.833) + 90 : n + ha(17)];
+    return raw.map(function (v, i) { return Math.round(v + 180 + (sa ? 0 : PT_ADJ[i])); });
+  }
+  function hhmm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function trNow() {
+    var d = new Date(Date.now() + 3 * 3600000);
+    return { k: d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()), min: d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60 };
+  }
+  function fmtRem(min) {
+    var t = Math.max(1, Math.ceil(min)), h = Math.floor(t / 60), m = t % 60;
+    return h ? h + ' sa ' + m + ' dk' : m + ' dk';
+  }
+  function cityOf() { return CITIES[CITY_IDX[cfg.city]] || CITIES[CITY_IDX['İstanbul']]; }
+  function timesFor(k) { var c = cityOf(); return prayerTimes(c[1], c[2], k, c[3]); }
+  function isRamazan(k) { return (fastRaw(Number(k.slice(0, 4)))[k] || []).some(function (e) { return e.id === 'f-ramazan'; }); }
+  function hijriText(k) {
+    var h = hjDate(parse(k));
+    return h ? '≈ ' + h.d + ' ' + HJM[h.m - 1] + ' ' + h.y : '';
+  }
+  // Süren ya da sıradaki Ramazan
+  function ramRange() {
+    var tk = trNow().k, y = Number(tk.slice(0, 4)), ends = hjList(y, 'arefe-r'), st = hjList(y, 'm9'), i;
+    for (i = 0; i < st.length; i++) {
+      var e = ends.filter(function (x) { return x.k >= st[i].k; })[0];
+      if (e && e.k >= tk && dayDiff(st[i].k, e.k) < 32) return { s: st[i].k, e: e.k, est: st[i].est || e.est };
+    }
+    return null;
+  }
+  function fastFirst(id, k) {
+    var pk = addDays(k, -1), prev = fastRaw(Number(pk.slice(0, 4)))[pk] || [];
+    return !prev.some(function (e) { return e.id === id; });
+  }
+  function dyCats(id, k) {
+    var c = [];
+    if (BAYRAM1.indexOf(id) >= 0) c.push('bayram');
+    if (KANDIL.indexOf(id) >= 0) c.push('kandil');
+    if (GUN.indexOf(id) >= 0) c.push('gun');
+    if (AYB.indexOf(id) >= 0) c.push('ay');
+    if (id === 'm9' || id === 'asure' || id === 'arefe-k') c.push('oruc');
+    if ((id === 'f-beyz' || id === 'f-asure' || id === 'f-sevval') && fastFirst(id, k)) c.push('oruc');
+    return c;
+  }
+  function dyItems(from, to, filter) {
+    var out = [], k = from, g = 0;
+    var add = function (e, k) {
+      var c = dyCats(e.id, k);
+      if (!c.length) return;
+      if (filter === 'all' ? c.some(function (x) { return x !== 'ay'; }) : c.indexOf(filter) >= 0) out.push({ date: k, id: e.id, est: e.est });
+    };
+    while (k <= to && g++ < 500) {
+      var y = Number(k.slice(0, 4));
+      (hjMerged(y)[k] || []).forEach(function (e) { add(e, k); });
+      (fastRaw(y)[k] || []).forEach(function (e) { add(e, k); });
+      k = addDays(k, 1);
+    }
+    return out;
+  }
+  function cdText(n) { return n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : n + ' gün sonra'; }
+  // Kıble: şehirden Kâbe'ye başlangıç yönü (kuzeyden saat yönünde derece) ve uzaklık
+  var KAABA = [21.4225, 39.8262];
+  var DIRN = ['kuzey', 'kuzeydoğu', 'doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı'];
+  function qibla(lat, lon) {
+    var p1 = ptRad(lat), p2 = ptRad(KAABA[0]), dl = ptRad(KAABA[1] - lon);
+    var b = ptDeg(Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)));
+    var a = Math.pow(Math.sin((p2 - p1) / 2), 2) + Math.cos(p1) * Math.cos(p2) * Math.pow(Math.sin(dl / 2), 2);
+    return { deg: (b + 360) % 360, km: 2 * 6371 * Math.asin(Math.sqrt(a)) };
+  }
+  // SEC-UI-BEGIN
+
+  function applySec() {
+    $('secCal').hidden = sec !== 'cal';
+    $('secImsak').hidden = sec !== 'imsak';
+    $('secDays').hidden = sec !== 'days';
+    $('fab').hidden = sec !== 'cal';
+    document.querySelectorAll('#nav [data-sec]').forEach(function (b) {
+      if (b.dataset.sec === sec) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+  function setSec(s) {
+    sec = s;
+    try { localStorage.setItem('takvimim.sec', s); } catch (e) { }
+    today = key(new Date());
+    window.scrollTo(0, 0);
+    render();
+  }
+
+  /* İmsakiye */
+  function renderImHero() {
+    var el = $('imHero'), tn = trNow();
+    if (imDate !== tn.k) { el.hidden = true; return; }
+    var t = timesFor(tn.k), idx = -1, i;
+    for (i = 0; i < 6; i++) { if (t[i] > tn.min) { idx = i; break; } }
+    var label, when, rem;
+    if (idx < 0) { label = 'İmsak (yarın)'; when = timesFor(addDays(tn.k, 1))[0]; rem = when + 1440 - tn.min; }
+    else { label = VK[idx][0]; when = t[idx]; rem = t[idx] - tn.min; }
+    var html = '<div class="hero-k">Sıradaki vakit</div><div class="hero-v"><b>' + esc(label) + '</b> ' + hhmm(when) + '</div><div class="hero-r">' + fmtRem(rem) + ' kala</div>';
+    if (isRamazan(tn.k)) {
+      html += '<div class="hero-x">' + (tn.min < t[0] ? 'Sahur bitimine ' + fmtRem(t[0] - tn.min) + ' kaldı' : tn.min < t[4] ? 'İftara ' + fmtRem(t[4] - tn.min) + ' kaldı' : 'İftar vakti geçti, hayırlı iftarlar') + '</div>';
+    }
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+  function renderImList() {
+    var t = timesFor(imDate), tn = trNow(), next = -1, i;
+    if (imDate === tn.k) { for (i = 0; i < 6; i++) { if (t[i] > tn.min) { next = i; break; } } }
+    var sub = hijriText(imDate);
+    var rr = ramRange();
+    if (rr && imDate >= rr.s && imDate <= rr.e) sub = 'Ramazan\'ın ' + (dayDiff(rr.s, imDate) + 1) + '. günü' + (rr.est ? ' (tahmini)' : '');
+    var h = '<div class="card"><h2>' + esc(longDate(imDate)) + (imDate === tn.k ? '' : '') + '</h2><p class="sub">' + esc(sub) + ' · ' + esc(cityOf()[0]) + (cityOf()[3] === 'sa' ? ' · Umm el-Kura yöntemi' : '') + '</p>';
+    for (i = 0; i < 6; i++) {
+      h += '<div class="vk' + (i === next ? ' next' : '') + '"><span><span class="n">' + VK[i][0] + '</span>' + (VK[i][1] ? '<span class="s">' + VK[i][1] + '</span>' : '') + '</span><time>' + hhmm(t[i]) + '</time></div>';
+    }
+    $('imList').innerHTML = h + '</div>';
+  }
+  function renderQibla() {
+    var c = cityOf(), q = qibla(c[1], c[2]), el = $('imQibla');
+    if (q.km < 3) { el.innerHTML = '<div class="card"><h2>Kıble</h2><p class="sub">Kâbe\'ye çok yakınsın.</p></div>'; return; }
+    var d = Math.round(q.deg), nm = DIRN[Math.round(q.deg / 45) % 8];
+    el.innerHTML = '<div class="card qb"><svg class="qsvg" viewBox="0 0 120 120" role="img" aria-label="Kıble yönü, kuzeyden saat yönünde ' + d + ' derece">' +
+      '<circle class="ring" cx="60" cy="60" r="52"/><text x="60" y="22" class="nt">K</text>' +
+      '<g transform="rotate(' + q.deg.toFixed(1) + ' 60 60)"><path class="arrow" d="M60 30 L68 64 L60 58 L52 64 Z"/><rect class="kb" x="55" y="27" width="10" height="10" rx="1.5" transform="translate(0 -12)"/></g></svg>' +
+      '<div class="qt"><h2>Kıble yönü</h2><p class="qd"><b>' + d + '°</b> ' + nm + '</p><p class="sub">Kuzeyden saat yönünde ölçülür. ' + esc(c[0]) + ' ile Kâbe arası yaklaşık ' +
+      Math.round(q.km).toLocaleString('tr-TR') + ' km. Canlı pusula uygulamanın APK sürümünde olacak.</p></div></div>';
+  }
+  function renderImRam() {
+    var rr = ramRange(), el = $('imRam');
+    if (!rr) { el.innerHTML = ''; return; }
+    var tn = trNow(), y = Number(rr.s.slice(0, 4));
+    var rows = '', n = 0, k;
+    for (k = rr.s; k <= rr.e && n < 32; k = addDays(k, 1)) {
+      n++;
+      var t = timesFor(k);
+      rows += '<tr' + (k === tn.k ? ' class="today"' : '') + '><td>' + n + '</td><td>' + esc(parse(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })) + '</td>' +
+        [0, 1, 2, 3, 4, 5].map(function (i) { return '<td>' + hhmm(t[i]) + '</td>'; }).join('') + '</tr>';
+    }
+    var when = rr.s > tn.k ? cdText(dayDiff(tn.k, rr.s)).replace('Bugün', 'Bugün başlıyor').replace('Yarın', 'Yarın başlıyor') : (dayDiff(rr.s, tn.k) + 1) + '. gün';
+    if (rr.s > tn.k && dayDiff(tn.k, rr.s) > 1) when += ' başlıyor';
+    var span = parse(rr.s).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' – ' + parse(rr.e).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    el.innerHTML = '<div class="card"><details class="ram" id="imDet"' + (imRamOpen ? ' open' : '') + '><summary><span>Ramazan imsakiyesi <small>' + esc(when) + '</small></span></summary>' +
+      '<p class="sub">' + esc(span) + (rr.est ? ' (tahmini)' : '') + ' · ' + esc(cityOf()[0]) + '</p>' +
+      '<div class="tbl"><table><thead><tr><th>Gün</th><th>Tarih</th><th>İmsak</th><th>Güneş</th><th>Öğle</th><th>İkindi</th><th>İftar</th><th>Yatsı</th></tr></thead><tbody>' + rows + '</tbody></table></div></details></div>';
+  }
+  function renderImsak() {
+    if (!imDate) imDate = trNow().k;
+    var sel = $('imCity');
+    if (!sel.options.length) {
+      var oh = '<optgroup label="Türkiye">', sa = false;
+      CITIES.forEach(function (c, i) {
+        if (c[3] === 'sa' && !sa) { oh += '</optgroup><optgroup label="Suudi Arabistan">'; sa = true; }
+        oh += '<option value="' + i + '">' + esc(c[0]) + '</option>';
+      });
+      sel.innerHTML = oh + '</optgroup>';
+    }
+    sel.value = String(CITY_IDX[cfg.city]);
+    renderImHero();
+    renderImList();
+    renderQibla();
+    renderImRam();
+  }
+  $('imCity').addEventListener('change', function () {
+    var c = CITIES[Number(this.value)];
+    if (c) { cfg.city = c[0]; saveCfg(); renderImsak(); }
+  });
+  $('imPrev').addEventListener('click', function () { imDate = addDays(imDate || trNow().k, -1); renderImsak(); });
+  $('imNext').addEventListener('click', function () { imDate = addDays(imDate || trNow().k, 1); renderImsak(); });
+  $('imToday').addEventListener('click', function () { imDate = trNow().k; renderImsak(); });
+  $('imRam').addEventListener('toggle', function (e) { if (e.target.id === 'imDet') imRamOpen = e.target.open; }, true);
+  setInterval(function () { if (sec === 'imsak' && !document.hidden) renderImHero(); }, 15000);
+
+  /* Önemli günler */
+  var DY_F = [['all', 'Hepsi'], ['bayram', 'Bayramlar'], ['kandil', 'Kandiller'], ['gun', 'Özel günler'], ['oruc', 'Oruç'], ['ay', 'Ay başları']];
+  var DY_TAG = { bayram: 'Bayram', kandil: 'Kandil', gun: 'Özel gün', ay: 'Ay başı', oruc: 'Oruç' };
+  function renderDays() {
+    today = key(new Date());
+    var y = Number(today.slice(0, 4)), all = dyItems(today, addDays(today, 400), 'all');
+    var nx = all[0], rm = hjList(y, 'm9').filter(function (x) { return x.k >= today; })[0];
+    var h = '<div class="card"><h2>' + esc(longDate(today)) + '</h2><p class="sub">' + esc(hijriText(today)) + '</p></div><div class="tiles">';
+    if (nx) {
+      h += '<div class="tile"><div class="k">Sıradaki</div><div class="v">' + esc(HJ_NAMES[nx.id][1]) + '</div><div class="t">' + cdText(dayDiff(today, nx.date)) + ' · ' + esc(parse(nx.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })) + (nx.est ? ' (tahmini)' : '') + '</div></div>';
+    }
+    if (rm) {
+      h += '<div class="tile"><div class="k">Ramazan</div><div class="v">' + cdText(dayDiff(today, rm.k)).replace('Bugün', 'Bugün başlıyor').replace('Yarın', 'Yarın başlıyor') + '</div><div class="t">' + esc(parse(rm.k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })) + (rm.est ? ' (tahmini)' : '') + '</div></div>';
+    }
+    h += '</div><div class="chipbar" role="group" aria-label="Filtre">' + DY_F.map(function (f) {
+      return '<button type="button" class="chipb" data-dyf="' + f[0] + '" aria-pressed="' + (dyFilter === f[0]) + '">' + f[1] + '</button>';
+    }).join('') + '</div>';
+    var items = dyFilter === 'all' ? all : dyItems(today, addDays(today, 400), dyFilter), last = '';
+    items.forEach(function (it) {
+      var d = parse(it.date), mk = d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }), n = HJ_NAMES[it.id], tp = n[2];
+      if (mk !== last) { h += '<div class="dy-m">' + esc(mk) + '</div>'; last = mk; }
+      h += '<button type="button" class="dy-row" data-goto="' + it.date + '" style="--hc:var(--hj-' + tp + ')"><span class="dy-date"><b>' + d.getDate() + '</b><span>' +
+        esc(d.toLocaleDateString('tr-TR', { weekday: 'short' })) + '</span></span><span class="dy-main"><span class="dy-title">' + esc(n[1]) + '</span><span class="dy-sub">' +
+        cdText(dayDiff(today, it.date)) + (it.est ? ' · tahmini' : '') + '</span></span><span class="dy-tag">' + (DY_TAG[tp] || '') + '</span></button>';
+    });
+    if (!items.length) h += '<p class="small" style="margin-top:14px">Bu başlıkta yaklaşan gün yok.</p>';
+    $('dyBody').innerHTML = h;
+  }
+  $('dyBody').addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t.closest) return;
+    var f = t.closest('[data-dyf]');
+    if (f) { dyFilter = f.dataset.dyf; renderDays(); return; }
+    var g = t.closest('[data-goto]');
+    if (g) {
+      sel = g.dataset.goto;
+      syncCur();
+      view = 'month';
+      if (!hijriOn) { hijriOn = true; try { localStorage.setItem('takvimim.hijri', '1'); } catch (er) { } }
+      setSec('cal');
+    }
+  });
+  $('nav').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-sec]') : null;
+    if (b && b.dataset.sec !== sec) setSec(b.dataset.sec);
+  });
+
+  /* ---------- Durum ---------- */
+  var events = [];
+  var view = 'month';
+  var today = key(new Date());
+  var sel = today;
+  var t0 = new Date();
+  var cur = { y: t0.getFullYear(), m: t0.getMonth() };
+
+  function clean(e) {
+    if (!e || typeof e !== 'object') return null;
+    if (typeof e.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return null;
+    var c = Number(e.color);
+    return {
+      id: typeof e.id === 'string' && e.id ? e.id : newId(),
+      title: String(e.title || '(Başlıksız)').slice(0, 120),
+      date: e.date,
+      allDay: !!e.allDay,
+      start: /^\d{2}:\d{2}$/.test(e.start || '') ? e.start : '',
+      end: /^\d{2}:\d{2}$/.test(e.end || '') ? e.end : '',
+      color: c >= 1 && c <= 6 ? c : 1,
+      note: String(e.note || '').slice(0, 600)
+    };
+  }
+
+  /* ---------- Saklama ---------- */
+  var docRef = null, chain = Promise.resolve(), pending = 0, loadTimer = null;
+
+  function loadLocal() {
+    try {
+      var s = localStorage.getItem(LS);
+      var a = s ? JSON.parse(s) : [];
+      return Array.isArray(a) ? a.map(clean).filter(Boolean) : [];
+    } catch (e) { return []; }
+  }
+  function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(events)); } catch (e) { } }
+
+  function setSync(mode) {
+    var t = {
+      local: 'Etkinlikler yalnızca bu tarayıcıda saklanıyor.',
+      cloud: 'Etkinlikler hesabında saklanıyor, diğer cihazlarında da görünür.',
+      slow: 'Hesabına şu an ulaşılamıyor. Değişiklikler bu tarayıcıda tutuluyor.',
+      error: 'Hesaba kaydedilemedi. Etkinlikler bu tarayıcıda duruyor.'
+    };
+    $('sync').textContent = t[mode] || t.local;
+  }
+
+  function persist() {
+    saveLocal();
+    if (!docRef) return;
+    var data = { events: events.map(function (e) { return Object.assign({}, e); }), cfg: JSON.parse(JSON.stringify(cfg)), updated: Date.now() };
+    pending++;
+    chain = chain
+      .then(function () { return docRef && docRef.set(data); })
+      .then(function () { setSync('cloud'); }, function () { setSync('error'); })
+      .then(function () { pending--; });
+  }
+
+  async function connect() {
+    try {
+      if (!window.claude || !window.claude.use) return;
+      var got = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      var db = got[0], user = got[1];
+      if (!db || !user) return;
+      var id = await user.id();
+      if (!id) return;
+      docRef = db.doc('data/users/' + id + '/calendar');
+      loadTimer = setTimeout(function () { setSync('slow'); }, 10000);
+      docRef.onSnapshot(function (snap) {
+        if (!snap.metadata.fromCache) { clearTimeout(loadTimer); setSync('cloud'); }
+        if (pending > 0 || snap.metadata.hasPendingWrites) return;
+        if (snap.exists) {
+          var d = snap.data() || {};
+          events = (Array.isArray(d.events) ? d.events : []).map(clean).filter(Boolean);
+          saveLocal();
+          if (d.cfg && typeof d.cfg === 'object') {
+            cfg = mergeCfg(d.cfg);
+            try { localStorage.setItem('takvimim.cfg', JSON.stringify(cfg)); } catch (e) { }
+          }
+          render();
+        } else if (!snap.metadata.fromCache && events.length) {
+          persist(); // bu tarayıcıdaki eski etkinlikleri hesaba taşı
+        }
+      }, function () { docRef = null; clearTimeout(loadTimer); setSync('error'); });
+    } catch (e) { docRef = null; }
+  }
+
+  /* ---------- Yardımcılar ---------- */
+  function byDate() {
+    var m = {};
+    events.forEach(function (e) { (m[e.date] = m[e.date] || []).push(e); });
+    Object.keys(m).forEach(function (k) {
+      m[k].sort(function (a, b) {
+        return (Number(!!b.allDay) - Number(!!a.allDay)) || (a.start || '').localeCompare(b.start || '') || a.title.localeCompare(b.title, 'tr');
+      });
+    });
+    return m;
+  }
+  function timeText(e) {
+    if (e.allDay) return 'Tüm gün';
+    return e.start ? (e.end ? e.start + ' – ' + e.end : e.start) : '';
+  }
+  function evRow(e) {
+    var note = e.note ? '<span class="ev-note">' + esc(e.note) + '</span>' : '';
+    return '<button type="button" class="ev" data-edit="' + esc(e.id) + '" style="--c:var(--c' + e.color + ')">' +
+      '<span class="bar-c"></span><span class="ev-main"><span class="ev-title">' + esc(e.title) + '</span>' +
+      '<span class="ev-time">' + esc(timeText(e)) + '</span>' + note + '</span></button>';
+  }
+
+  /* ---------- Görünümler ---------- */
+  function addRow(k, small) {
+    var label = small ? 'Ekle' : (k === today ? 'Bugüne etkinlik ekle' : 'Bu güne etkinlik ekle');
+    return '<button type="button" class="addrow' + (small ? ' sm' : '') + '" data-add="' + k + '" aria-label="' + esc(longDate(k)) + ' için etkinlik ekle">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' + label + '</button>';
+  }
+  function dayPanel(map) {
+    var sl = map[sel] || [], sh = holOf(sel);
+    var out = '<h2>' + esc(longDate(sel)) + '</h2>';
+    if (sh) out += '<p class="hol-line">' + esc(sh[1]) + '</p>';
+    out += hjLines(sel);
+    out += sl.length
+      ? '<div class="list">' + sl.map(evRow).join('') + '</div>'
+      : '<p class="empty">Bu gün için etkinlik yok.</p>';
+    return out + addRow(sel);
+  }
+  function renderMonth() {
+    var map = byDate();
+    var first = new Date(cur.y, cur.m, 1);
+    var off = (first.getDay() + 6) % 7;
+    var dim = new Date(cur.y, cur.m + 1, 0).getDate();
+    var weeks = Math.ceil((off + dim) / 7);
+    var max = window.innerWidth >= 640 ? 3 : 2;
+    var html = '';
+    for (var i = 0; i < weeks * 7; i++) {
+      var d = new Date(cur.y, cur.m, 1 - off + i);
+      var k = key(d);
+      var h = holOf(k);
+      var list = map[k] || [];
+      var items = [];
+      if (h) items.push('<span class="chip holc">' + esc(h[0]) + '</span>');
+      list.forEach(function (e) {
+        items.push(e.allDay
+          ? '<span class="chip all" style="--c:var(--c' + e.color + ')">' + esc(e.title) + '</span>'
+          : '<span class="chip timed" style="--c:var(--c' + e.color + ')">' + esc(e.title) + '</span>');
+      });
+      hjChips(k).forEach(function (c) { items.push(c); });
+      if (items.length > max) {
+        var hidden = items.length - (max - 1);
+        items = items.slice(0, max - 1);
+        items.push('<span class="chip more">+' + hidden + '</span>');
+      }
+      var cls = 'cell' + (d.getMonth() !== cur.m ? ' out' : '') + (k === today ? ' today' : '') + (k === sel ? ' sel' : '') + (h ? ' hol' : '');
+      var label = longDate(k) + (h ? ', ' + h[1] : '') + hjLabel(k) + (list.length ? ', ' + list.length + ' etkinlik' : '');
+      html += '<button type="button" class="' + cls + '" data-day="' + k + '" aria-label="' + esc(label) + '" aria-pressed="' + (k === sel) + '"' + (k === today ? ' aria-current="date"' : '') + '>' +
+        '<span class="num">' + d.getDate() + '</span>' + items.join('') + '</button>';
+    }
+    $('grid').innerHTML = html;
+
+    $('day').innerHTML = dayPanel(map);
+  }
+
+  function renderAgenda() {
+    var map = byDate();
+    var dates = {};
+    Object.keys(map).forEach(function (k) { if (k >= today) dates[k] = 1; });
+    var t = parse(today);
+    for (var i = 0; i < 180; i++) {
+      var k2 = key(new Date(t.getFullYear(), t.getMonth(), t.getDate() + i));
+      if (holOf(k2) || hij(k2).length) dates[k2] = 1;
+    }
+    var keys = Object.keys(dates).sort();
+    var hasEv = keys.some(function (k) { return map[k]; });
+    var html = '', lastM = '';
+    keys.forEach(function (k) {
+      var d = parse(k);
+      var mk = d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+      if (mk !== lastM) { html += '<div class="ag-month">' + esc(mk) + '</div>'; lastM = mk; }
+      var h = holOf(k);
+      var inner = (h ? '<div class="ag-hol">' + esc(h[1]) + '</div>' : '') + hjLines(k) + (map[k] || []).map(evRow).join('');
+      html += '<div class="ag-row' + (k === today ? ' today' : '') + '"><div class="ag-date"><b>' + d.getDate() + '</b><span>' +
+        esc(d.toLocaleDateString('tr-TR', { weekday: 'short' })) + '</span></div><div class="ag-items">' + inner + '</div></div>';
+    });
+    if (!hasEv) html = '<p class="empty" style="margin-top:20px">Yaklaşan etkinlik yok. Sağ alttaki Ekle düğmesiyle ilkini ekleyebilirsin.</p>' + html;
+    $('agendaView').innerHTML = html;
+  }
+
+  function addDays(k, n) { var d = parse(k); d.setDate(d.getDate() + n); return key(d); }
+  function weekStart(k) { return addDays(k, -((parse(k).getDay() + 6) % 7)); }
+  function syncCur() { var d = parse(sel); cur = { y: d.getFullYear(), m: d.getMonth() }; }
+
+  function renderDay() {
+    var map = byDate(), list = map[sel] || [], h = holOf(sel), d = parse(sel);
+    var ws = weekStart(sel), strip = '';
+    for (var i = 0; i < 7; i++) {
+      var k = addDays(ws, i), dd = parse(k);
+      strip += '<button type="button" class="ds' + (k === today ? ' today' : '') + (k === sel ? ' sel' : '') + (holOf(k) ? ' hol' : '') + (map[k] ? ' has' : '') +
+        '" data-pick="' + k + '" aria-pressed="' + (k === sel) + '" aria-label="' + esc(longDate(k)) + '"><span>' +
+        esc(dd.toLocaleDateString('tr-TR', { weekday: 'short' })) + '</span><b>' + dd.getDate() + '</b></button>';
+    }
+    var out = '<div class="dv"><div class="strip">' + strip + '</div>' +
+      '<div class="dv-head"><b class="dv-num">' + d.getDate() + '</b><div><div class="dv-wd">' +
+      esc(d.toLocaleDateString('tr-TR', { weekday: 'long' })) + (sel === today ? '<span class="tag">Bugün</span>' : '') +
+      '</div><div class="dv-my">' + esc(d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })) + '</div></div></div>';
+    if (h) out += '<p class="hol-line">' + esc(h[1]) + '</p>';
+    out += hjLines(sel);
+    out += list.length
+      ? '<div class="list">' + list.map(evRow).join('') + '</div>'
+      : '<p class="empty">Bu gün için etkinlik yok.</p>';
+    out += addRow(sel);
+    $('dayView').innerHTML = out + '</div>';
+  }
+
+  function renderWeek() {
+    var map = byDate(), ws = weekStart(sel), html = '';
+    for (var i = 0; i < 7; i++) {
+      var k = addDays(ws, i), d = parse(k), h = holOf(k), list = map[k] || [];
+      var inner = (h ? '<div class="ag-hol">' + esc(h[0]) + '</div>' : '') + list.map(evRow).join('');
+      var hjh = hjLines(k);
+      if (!inner && !hjh) inner = '<div class="wk-none">Etkinlik yok</div>';
+      inner = hjh + inner;
+      inner += addRow(k, true);
+      html += '<div class="wk-day' + (k === today ? ' today' : '') + '"><button type="button" class="wk-head" data-goday="' + k + '" aria-label="' + esc(longDate(k)) + '"><b>' +
+        d.getDate() + '</b><span>' + esc(d.toLocaleDateString('tr-TR', { weekday: 'short' })) + '</span></button><div class="wk-items">' + inner + '</div></div>';
+    }
+    $('weekView').innerHTML = html;
+  }
+
+  function renderYear() {
+    var map = byDate(), html = '';
+    var ini = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
+    for (var m = 0; m < 12; m++) {
+      var first = new Date(cur.y, m, 1), off = (first.getDay() + 6) % 7, dim = new Date(cur.y, m + 1, 0).getDate();
+      var cells = ini.map(function (w) { return '<span class="ym-w">' + w + '</span>'; }).join('');
+      for (var b = 0; b < off; b++) cells += '<span></span>';
+      for (var dd = 1; dd <= dim; dd++) {
+        var k = cur.y + '-' + pad(m + 1) + '-' + pad(dd);
+        cells += '<button type="button" class="yd' + (k === today ? ' today' : '') + (k === sel ? ' sel' : '') + (hij(k).length ? ' hj' : '') + (holOf(k) ? ' hol' : '') + (map[k] ? ' has' : '') +
+          '" data-day="' + k + '" aria-label="' + esc(longDate(k)) + '">' + dd + '</button>';
+      }
+      html += '<div class="ym"><button type="button" class="ym-title" data-month="' + cur.y + '-' + m + '">' +
+        esc(first.toLocaleDateString('tr-TR', { month: 'long' })) + '</button><div class="ym-g">' + cells + '</div></div>';
+    }
+    $('yearGrid').innerHTML = html;
+    $('yearDay').innerHTML = dayPanel(map);
+  }
+
+  var VIEWS = ['day', 'week', 'month', 'year', 'agenda'];
+
+  function titleText() {
+    if (view === 'agenda') return 'Ajanda';
+    if (view === 'year') return String(cur.y);
+    if (view === 'month') return new Date(cur.y, cur.m, 1).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+    if (view === 'day') return parse(sel).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    var s = parse(weekStart(sel)), e = parse(addDays(weekStart(sel), 6));
+    var mo = function (d) { return d.toLocaleDateString('tr-TR', { month: 'short' }); };
+    if (s.getMonth() === e.getMonth()) return s.getDate() + '–' + e.getDate() + ' ' + e.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+    if (s.getFullYear() === e.getFullYear()) return s.getDate() + ' ' + mo(s) + ' – ' + e.getDate() + ' ' + mo(e) + ' ' + e.getFullYear();
+    return s.getDate() + ' ' + mo(s) + ' ' + s.getFullYear() + ' – ' + e.getDate() + ' ' + mo(e) + ' ' + e.getFullYear();
+  }
+
+  function render() {
+    applySec();
+    if (sec !== 'cal') { if (sec === 'imsak') renderImsak(); else renderDays(); return; }
+    document.body.style.setProperty('--vv', 'var(--v-' + view + ')');
+    VIEWS.forEach(function (v) { $(v + 'View').hidden = v !== view; });
+    var nav = view !== 'agenda';
+    $('prev').hidden = !nav;
+    $('next').hidden = !nav;
+    var unit = { day: 'gün', week: 'hafta', month: 'ay', year: 'yıl' }[view] || '';
+    $('prev').setAttribute('aria-label', 'Önceki ' + unit);
+    $('next').setAttribute('aria-label', 'Sonraki ' + unit);
+    document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === view)); });
+    $('title').textContent = titleText();
+    $('hjBtn').setAttribute('aria-pressed', String(hijriOn));
+    $('hjNote').hidden = !(hijriOn || cfg.fast);
+    renderNudge();
+    if (view === 'month') renderMonth();
+    else if (view === 'day') renderDay();
+    else if (view === 'week') renderWeek();
+    else if (view === 'year') renderYear();
+    else renderAgenda();
+  }
+
+  function go(n) {
+    var t = parse(today);
+    if (view === 'month') {
+      var d = new Date(cur.y, cur.m + n, 1);
+      cur = { y: d.getFullYear(), m: d.getMonth() };
+      sel = (t.getFullYear() === cur.y && t.getMonth() === cur.m) ? today : key(d);
+    } else if (view === 'day') {
+      sel = addDays(sel, n); syncCur();
+    } else if (view === 'week') {
+      sel = addDays(sel, 7 * n); syncCur();
+    } else if (view === 'year') {
+      cur = { y: cur.y + n, m: cur.m };
+      sel = t.getFullYear() === cur.y ? today : cur.y + '-01-01';
+    }
+    render();
+  }
+
+  function setView(v) {
+    today = key(new Date());
+    if (v === 'day') { sel = today; syncCur(); }
+    else if (v === 'year') { cur = { y: parse(sel).getFullYear(), m: parse(sel).getMonth() }; }
+    else syncCur();
+    view = v;
+    render();
+  }
+
+  /* ---------- Etkinlik formu ---------- */
+  var editing = null, lastFocus = null, delArmed = false, undoEv = null, toastTimer = null;
+  var fTitle = $('fTitle'), fAll = $('fAll'), fDate = $('fDate'), fStart = $('fStart'), fEnd = $('fEnd'), fNote = $('fNote');
+
+  (function buildSwatches() {
+    var names = ['Yeşil', 'Mavi', 'Mor', 'Gül', 'Amber', 'Gri'];
+    var h = '';
+    for (var i = 1; i <= 6; i++) {
+      h += '<label class="swatch" style="--c:var(--c' + i + ')"><input type="radio" name="color" value="' + i + '" aria-label="' + names[i - 1] + '"><span></span></label>';
+    }
+    $('swatches').innerHTML = h;
+  })();
+  function setColor(c) {
+    var r = document.querySelector('input[name="color"][value="' + c + '"]');
+    if (r) r.checked = true;
+  }
+  function getColor() {
+    var r = document.querySelector('input[name="color"]:checked');
+    return r ? Number(r.value) : 1;
+  }
+  function syncAll() { $('timeRow').hidden = fAll.checked; }
+  function showErr(msg) { var e = $('edErr'); e.textContent = msg; e.hidden = !msg; }
+  function resetDel() { delArmed = false; $('btnDel').textContent = 'Sil'; $('btnDel').classList.remove('armed'); }
+
+  var closeTok = 0;
+  function reduceMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  // Klavye açılınca form, görünen alanın içinde kalsın
+  function fitEditor() {
+    var ed = $('editor'), vv = window.visualViewport;
+    if (ed.hidden || !vv || vv.height < 120) return;
+    ed.style.top = vv.offsetTop + 'px';
+    ed.style.height = vv.height + 'px';
+    ed.style.bottom = 'auto';
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitEditor);
+    window.visualViewport.addEventListener('scroll', fitEditor);
+  }
+  $('edForm').addEventListener('focusin', function (e) {
+    var t = e.target;
+    setTimeout(function () { if (t && t.scrollIntoView && !$('editor').hidden) t.scrollIntoView({ block: 'nearest' }); }, 280);
+  });
+  $('btnMore').addEventListener('click', function () {
+    var open = $('moreBox').hidden;
+    $('moreBox').hidden = !open;
+    $('btnMore').setAttribute('aria-expanded', String(open));
+  });
+
+  function openEditor(id, dateKey) {
+    editing = id ? events.filter(function (e) { return e.id === id; })[0] || null : null;
+    if (id && !editing) return;
+    closeTok++;
+    $('editor').classList.remove('closing');
+    lastFocus = document.activeElement;
+    $('edH').textContent = editing ? 'Etkinliği düzenle' : 'Yeni etkinlik';
+    fTitle.value = editing ? (editing.title === '(Başlıksız)' ? '' : editing.title) : '';
+    fAll.checked = editing ? editing.allDay : false;
+    fDate.value = editing ? editing.date : dateKey;
+    fStart.value = editing ? (editing.start || '09:00') : '09:00';
+    fEnd.value = editing ? (editing.end || '10:00') : '10:00';
+    fNote.value = editing ? editing.note : '';
+    setColor(editing ? editing.color : 1);
+    $('moreBox').hidden = !editing;
+    $('btnMore').setAttribute('aria-expanded', String(!!editing));
+    $('btnDel').hidden = !editing;
+    resetDel();
+    showErr('');
+    syncAll();
+    $('editor').hidden = false;
+    fitEditor();
+    // Tıklamanın içinde odaklanınca telefonda klavye hemen açılır
+    if (!editing) {
+      try { fTitle.focus({ preventScroll: true }); } catch (e) { fTitle.focus(); }
+    } else {
+      $('btnCancel').focus();
+    }
+  }
+  function closeEditor() {
+    var ed = $('editor');
+    if (ed.hidden) return;
+    var tok = ++closeTok;
+    editing = null;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var done = function () {
+      if (tok !== closeTok) return;
+      ed.hidden = true;
+      ed.classList.remove('closing');
+      ed.style.top = ''; ed.style.height = ''; ed.style.bottom = '';
+    };
+    if (reduceMotion()) done();
+    else { ed.classList.add('closing'); setTimeout(done, 210); }
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) {
+      try { lastFocus.focus({ preventScroll: true }); } catch (e) { }
+    }
+  }
+
+  function toast(msg, undo) {
+    clearTimeout(toastTimer);
+    $('toastTxt').textContent = msg;
+    $('toastBtn').hidden = !undo;
+    $('toast').hidden = false;
+    toastTimer = setTimeout(function () { $('toast').hidden = true; undoEv = null; }, 5000);
+  }
+
+  function addMinutes(t, n) {
+    var p = t.split(':').map(Number);
+    var total = Math.min(23 * 60 + 59, p[0] * 60 + p[1] + n);
+    return pad(Math.floor(total / 60)) + ':' + pad(total % 60);
+  }
+
+  fAll.addEventListener('change', syncAll);
+  fStart.addEventListener('change', function () {
+    if (fStart.value && (!fEnd.value || fEnd.value <= fStart.value)) fEnd.value = addMinutes(fStart.value, 60);
+  });
+
+  $('edForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var allDay = fAll.checked;
+    if (!fDate.value) { showErr('Bir tarih seç.'); return; }
+    if (!allDay) {
+      if (!fStart.value) { showErr('Başlangıç saatini seç.'); return; }
+      if (fEnd.value && fEnd.value < fStart.value) { showErr('Bitiş saati başlangıçtan önce olamaz.'); return; }
+    }
+    var e = {
+      id: editing ? editing.id : newId(),
+      title: fTitle.value.trim() || '(Başlıksız)',
+      date: fDate.value,
+      allDay: allDay,
+      start: allDay ? '' : fStart.value,
+      end: allDay ? '' : fEnd.value,
+      color: getColor(),
+      note: fNote.value.trim()
+    };
+    var wasEdit = !!editing;
+    if (wasEdit) events = events.map(function (x) { return x.id === e.id ? e : x; });
+    else events.push(e);
+    persist();
+    sel = e.date;
+    var d = parse(e.date);
+    cur = { y: d.getFullYear(), m: d.getMonth() };
+    closeEditor();
+    render();
+    toast(wasEdit ? 'Değişiklikler kaydedildi' : 'Etkinlik eklendi');
+  });
+
+  $('btnDel').addEventListener('click', function () {
+    if (!editing) return;
+    if (!delArmed) {
+      delArmed = true;
+      $('btnDel').textContent = 'Silmek için tekrar dokun';
+      $('btnDel').classList.add('armed');
+      return;
+    }
+    undoEv = editing;
+    events = events.filter(function (x) { return x.id !== editing.id; });
+    persist();
+    closeEditor();
+    render();
+    toast('Etkinlik silindi', true);
+  });
+  $('toastBtn').addEventListener('click', function () {
+    if (!undoEv) return;
+    events.push(undoEv);
+    persist();
+    undoEv = null;
+    $('toast').hidden = true;
+    render();
+  });
+  $('btnCancel').addEventListener('click', closeEditor);
+  $('editor').addEventListener('click', function (ev) { if (ev.target === $('editor')) closeEditor(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('editor').hidden) closeEditor(); });
+
+  /* ---------- Etkileşim ---------- */
+  var animating = false;
+  function pageEl() { return view === 'month' ? document.querySelector('#monthView .cal') : $(view + 'View'); }
+
+  // Sayfa değişirken eski sayfa kayarak çıkar, yenisi kayarak girer (n: +1 ileri, -1 geri)
+  function slide(n, x0) {
+    if (view === 'agenda' || animating) return;
+    var el = pageEl();
+    if (!el || !el.animate || reduceMotion()) { go(n); return; }
+    animating = true;
+    var w = el.getBoundingClientRect().width || 320;
+    var unlock = setTimeout(function () { animating = false; }, 900);
+    var a = el.animate(
+      [{ transform: 'translateX(' + (x0 || 0) + 'px)', opacity: 1 }, { transform: 'translateX(' + (-n * w * 0.5) + 'px)', opacity: 0 }],
+      { duration: 140, easing: 'ease-in', fill: 'forwards' });
+    a.onfinish = function () {
+      go(n);
+      a.cancel();
+      var el2 = pageEl();
+      var b = el2.animate(
+        [{ transform: 'translateX(' + (n * w * 0.5) + 'px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }],
+        { duration: 220, easing: 'ease-out' });
+      b.onfinish = b.oncancel = function () { clearTimeout(unlock); animating = false; };
+    };
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t.closest) return;
+    var cell = t.closest('[data-day]');
+    if (cell) {
+      sel = cell.dataset.day;
+      syncCur();
+      render();
+      return;
+    }
+    var pk = t.closest('[data-pick]');
+    if (pk) { sel = pk.dataset.pick; syncCur(); render(); return; }
+    var ad = t.closest('[data-add]');
+    if (ad) { openEditor(null, ad.dataset.add); return; }
+    var gd = t.closest('[data-goday]');
+    if (gd) { sel = gd.dataset.goday; syncCur(); view = 'day'; render(); return; }
+    var mo = t.closest('[data-month]');
+    if (mo) {
+      var p = mo.dataset.month.split('-').map(Number), tt = parse(today);
+      cur = { y: p[0], m: p[1] };
+      sel = (tt.getFullYear() === p[0] && tt.getMonth() === p[1]) ? today : key(new Date(p[0], p[1], 1));
+      view = 'month';
+      render();
+      return;
+    }
+    var ed = t.closest('[data-edit]');
+    if (ed) { openEditor(ed.dataset.edit); return; }
+    var vb = t.closest('.seg button');
+    if (vb) setView(vb.dataset.view);
+  });
+  $('prev').addEventListener('click', function () { slide(-1); });
+  $('next').addEventListener('click', function () { slide(1); });
+  $('hjBtn').addEventListener('click', function () {
+    hijriOn = !hijriOn;
+    try { localStorage.setItem('takvimim.hijri', hijriOn ? '1' : '0'); } catch (e) { }
+    render();
+  });
+  $('fab').addEventListener('click', function () { openEditor(null, view === 'agenda' ? today : sel); });
+
+  // Parmakla sürükleyince sayfa parmağı takip eder; yeterince çekilirse sayfa değişir
+  var drag = null, mainEl = document.querySelector('main');
+  mainEl.addEventListener('touchstart', function (e) {
+    if (view === 'agenda' || animating || e.touches.length !== 1) { drag = null; return; }
+    var t = e.touches[0];
+    drag = { x: t.clientX, y: t.clientY, on: false, dx: 0 };
+  }, { passive: true });
+  mainEl.addEventListener('touchmove', function (e) {
+    if (!drag) return;
+    var t = e.touches[0], dx = t.clientX - drag.x, dy = t.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) drag.on = true;
+      else if (Math.abs(dy) > 12) { drag = null; return; }
+      else return;
+    }
+    drag.dx = dx;
+    var el = pageEl();
+    if (el) el.style.transform = 'translateX(' + dx + 'px)';
+  }, { passive: true });
+  mainEl.addEventListener('touchend', function () {
+    var d = drag;
+    drag = null;
+    if (!d || !d.on) return;
+    var el = pageEl();
+    if (el) el.style.transform = '';
+    if (Math.abs(d.dx) > 70) slide(d.dx < 0 ? 1 : -1, d.dx);
+    else if (el && el.animate) el.animate([{ transform: 'translateX(' + d.dx + 'px)' }, { transform: 'translateX(0)' }], { duration: 160, easing: 'ease-out' });
+  }, { passive: true });
+  mainEl.addEventListener('touchcancel', function () {
+    var el = pageEl();
+    if (el) el.style.transform = '';
+    drag = null;
+  }, { passive: true });
+
+  var rz = 0, lastBig = window.innerWidth >= 640;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(function () {
+      var big = window.innerWidth >= 640;
+      if (big !== lastBig) { lastBig = big; if (view === 'month') render(); }
+    });
+  });
+
+  // Gün adları satırı, üst çubuğun yüksekliği kadar aşağıda sabitlenir
+  function setBarH() {
+    var b = document.querySelector('.bar');
+    if (b) document.documentElement.style.setProperty('--barh', b.offsetHeight + 'px');
+  }
+  setBarH();
+  window.addEventListener('resize', setBarH);
+  window.addEventListener('load', setBarH);
+  if (window.ResizeObserver) new ResizeObserver(setBarH).observe(document.querySelector('.bar'));
+
+  /* ---------- Başlangıç ---------- */
+  $('wd').innerHTML = WD.map(function (w) { return '<span>' + w + '</span>'; }).join('');
+  events = loadLocal();
+  setSync('local');
+  render();
+  connect();
+})();
+</script>
